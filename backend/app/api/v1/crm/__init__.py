@@ -1,0 +1,26 @@
+from fastapi import APIRouter
+
+from app.api.v1.crm import (
+    config,
+    customers,
+    dashboard,
+    facebook,
+    imports,
+    leads,
+    negotiations,
+    reports,
+    sms,
+    visits,
+)
+
+crm_router = APIRouter(prefix="/crm", tags=["CRM"])
+crm_router.include_router(dashboard.router)
+crm_router.include_router(config.router)
+crm_router.include_router(leads.router)
+crm_router.include_router(visits.router)
+crm_router.include_router(negotiations.router)
+crm_router.include_router(customers.router)
+crm_router.include_router(imports.router)
+crm_router.include_router(sms.router)
+crm_router.include_router(facebook.router)
+crm_router.include_router(reports.router)

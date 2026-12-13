@@ -1,0 +1,286 @@
+# Sunset ERP — Phase 0 foundation
+
+A single-company real-estate ERP for **Sunset Group**. This phase delivers the
+foundation only: the design system and app shell, authentication, permissions,
+approvals, settings, audit history, and a clear place for the business modules
+that follow.
+
+> **Scope:** the Dashboard is a **DEMO** preview with sample data. CRM, Project,
+> Inventory, Requisition, Accounts, Billing, HRM and Reports are placeholder
+> screens marked “Coming soon”. Their business APIs are not part of Phase 0.
+
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), TypeScript, Tailwind CSS, lucide-react |
+| Backend | FastAPI, Python 3.12, SQLAlchemy 2, Alembic, Pydantic v2 |
+| Database | SQLite for local development, PostgreSQL for production |
+| Auth | JWT access tokens + rotating hashed refresh tokens; bcrypt passwords |
+
+## Repository layout
+
+```
+Sunset_CRM/
+├── backend/                 FastAPI application, models, routers, seed, tests
+│   ├── alembic/             Single Phase 0 migration
+│   ├── app/
+│   │   ├── api/v1/          Auth, organization, employees, users, roles,
+│   │   │                    approvals, settings, notifications/audit/files
+│   │   ├── core/            Config, database, security, permissions, audit,
+│   │   │                    numbering, errors
+│   │   ├── models/          27 Phase 0 tables
+│   │   ├── schemas/         Pydantic request/response contracts
+│   │   └── services/        Approval engine and numbering service
+│   └── tests/               Pytest API and service tests
+├── frontend/                Next.js application
+│   └── src/
+│       ├── app/             Login, dashboard, settings, placeholders, auth routes
+│       ├── components/      UI primitives, layout, settings screens, brand mark
+│       └── lib/             API client, formatters, types, demo data
+├── docs/                    Design docs, prompt, generated reference schema
+├── docker-compose.yml       PostgreSQL + backend + frontend
+└── .env.compose.example     Compose environment template
+```
+
+## Run locally with SQLite
+
+### 1. Backend
+
+```bash
+cd backend
+python -m venv .venv
+
+# Windows
+.\.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+copy .env.example .env        # Windows (or: cp .env.example .env)
+```
+
+Edit `backend/.env` and set at least:
+
+```dotenv
+DATABASE_URL=sqlite:///./sunset_erp.db
+JWT_SECRET=<a long random string>
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=<your own local password>
+ADMIN_NAME=System Administrator
+```
+
+Then create the schema, seed it, and start the API:
+
+```bash
+alembic upgrade head
+python -m app.seed
+uvicorn app.main:app --reload --port 8000
+```
+
+- API: <http://localhost:8000/api/v1>
+- Interactive docs: <http://localhost:8000/docs>
+- Health check: <http://localhost:8000/health>
+
+The seed is idempotent. It creates the permission groups, built-in roles,
+default matrix, modules, settings, document sequences, approval workflows,
+SMS/print templates, and the single admin user from `ADMIN_EMAIL` /
+`ADMIN_PASSWORD`. No password is hardcoded.
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+copy .env.local.example .env.local    # Windows (or: cp .env.local.example .env.local)
+npm run dev
+```
+
+Open <http://localhost:3000> and sign in with the admin credentials you put in
+`backend/.env`.
+
+The browser calls `NEXT_PUBLIC_API_URL`. The Next.js route handlers under
+`src/app/api/auth/*` read `API_URL` (falling back to `NEXT_PUBLIC_API_URL`) so
+they can reach the backend inside Docker.
+
+## Tests and checks
+
+```bash
+# Backend
+cd backend
+.\.venv\Scripts\python.exe -m pytest
+
+# Frontend
+cd frontend
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+## Run in production with PostgreSQL (Docker Compose)
+
+```bash
+copy .env.compose.example .env     # Windows (or: cp .env.compose.example .env)
+# Edit .env: set POSTGRES_PASSWORD, JWT_SECRET, ADMIN_PASSWORD and real URLs.
+
+docker compose up --build -d
+docker compose logs -f backend
+```
+
+| Service | Host port | Inside Docker |
+| --- | --- | --- |
+| Frontend (Next.js) | **3003** → <http://SERVER:3003> | 3000 |
+| Backend (FastAPI) | **8003** → <http://SERVER:8003/api/v1> | 8000 |
+| PostgreSQL 16 | not published (backend reaches it as `db:5432`) | 5432 |
+
+- Change host ports with `FRONTEND_HOST_PORT` / `BACKEND_HOST_PORT` in `.env`.
+- Set `BIND_HOST=127.0.0.1` when Nginx/Caddy on the VPS proxies to the app.
+- To reach Postgres from the VPS itself (backups, `psql`), uncomment the `db`
+  `ports` block; it binds to `127.0.0.1:${DB_HOST_PORT:-5433}` only.
+- PostgreSQL data and uploads are kept in named volumes (`db_data`, `uploads`).
+  Never run `docker compose down -v` in production; it deletes them.
+- On the VPS set `NEXT_PUBLIC_API_URL=http://SERVER_IP:8003/api/v1` (or your
+  HTTPS API domain) and `CORS_ORIGINS=http://SERVER_IP:3003` (or the frontend
+  domain) in `.env` **before** `docker compose up --build`.
+
+The backend image runs `alembic upgrade head` and the idempotent seed before
+starting Uvicorn. For a real deployment, put both services behind HTTPS, set
+`CORS_ORIGINS` to the public frontend origin, and set `NEXT_PUBLIC_API_URL` to
+the public API URL **at build time** (it is inlined into the browser bundle).
+
+## CRM demo data (development only)
+
+After `alembic upgrade head` and `python -m app.seed`, you can load clearly labelled DEMO data
+(6 users, "DEMO Team Alpha", 40 leads, visits, negotiations, one customer):
+
+```bash
+cd backend
+# Windows PowerShell:  $env:DEMO_PASSWORD = "choose-a-password"
+DEMO_PASSWORD="choose-a-password" python -m app.seed_demo
+```
+
+The command refuses to run when `ENVIRONMENT=production`, needs `DEMO_PASSWORD` (no password is stored in
+the repository) and can be run twice safely. Demo logins: `demo.se1@example.com`, `demo.se2@example.com`,
+`demo.se3@example.com`, `demo.tl@example.com`, `demo.cr@example.com`, `demo.crmadmin@example.com`.
+
+## CRM (Step 2)
+
+The CRM module covers configuration masters, leads, the follow-up workspace, visits, deal negotiation,
+junk, customers, Excel and CSV-fair import, lead export, an SMS queue, a Facebook lead inbox, a dashboard
+and 15 reports. SMS sending and live Facebook sync are **not connected yet** (see below).
+
+### Set up
+
+```bash
+cd backend
+.\.venv\Scripts\python.exe -m alembic upgrade head      # CRM tables (migration dea34aa94cb9)
+.\.venv\Scripts\python.exe -m app.seed                   # masters, 17 stages, statuses + mappings, roles (safe to repeat)
+$env:DEMO_PASSWORD = "choose-a-password"                   # PowerShell; bash: DEMO_PASSWORD=... python ...
+.\.venv\Scripts\python.exe -m app.seed_demo              # optional DEMO data, development only
+```
+
+An older local database that already ran an earlier draft of the CRM migration must be recreated
+(delete `sunset_erp.db*`, then run the three commands above).
+
+### Main screens
+
+Everything lives under **CRM** in the sidebar: Dashboard (`/crm`), Leads and lead detail (`/crm/leads`),
+Follow-ups queue, Visits (list + calendar), Negotiations, Customers, Junk Leads, Transfers (history),
+Import (Excel and CSV fair), SMS Queue, Facebook Inbox, Reports (15) and CRM Settings (masters, stages,
+statuses, teams, auto-assign). Dashboard cards link to the lead list with filters, for example
+`/crm/leads?status=converted`, `?lead_type=sold`, `?stage_id=...` and `?new=1` (opens the new-lead form).
+
+### API overview (`/api/v1/crm/...`)
+
+| Area | Endpoints |
+| --- | --- |
+| Config | `GET /lookups`, `/config/{entity}` CRUD, `/teams` CRUD, `PUT /settings/{key}` |
+| Leads | `/leads` list/create, `/leads/{id}` get/update/delete, `/stage`, `/follow-ups`, `/junk`, `/restore`, `/undelete`, `/sold`, `/convert`, `/requirements`, `/notes`, `/leads/check-mobile`, `/leads/export` |
+| Bulk | `/leads/bulk/assign`, `/transfer`, `/shuffle` (with `dry_run` preview), `/junk`, `/delete`, `/convert` |
+| Queue and history | `/follow-ups/queue`, `/transfers`, `/call-logs` |
+| Visits | `/visits`, `/visits/summary`, `/visits/calendar`, `/visits/{id}/complete`, `/cancel`, `/missed` |
+| Negotiation and customers | `/leads/{id}/negotiations`, `/negotiations`, `/customers` |
+| Import | `/imports/template`, `/imports/leads(/preview)`, `/imports/fair(/preview)`, `/imports/history`, `/imports/{job}/errors(.xlsx)` |
+| SMS | `/sms/templates`, `/sms/preview`, `/sms/send` (queues as `disabled`), `/sms/logs` |
+| Facebook | `/facebook/webhook`, `/facebook/inbox` (+ convert, transfer, delete, test) |
+| Dashboard and reports | `/dashboard`, `/dashboard/calendar`, `/reports`, `/reports/{slug}`, `/reports/{slug}/export?format=xlsx` or `pdf` |
+
+Visibility is enforced in the backend for every list and detail call: Sales Executive and CRM User see
+their assigned leads, a Team Leader sees the team plus their own, a Customer Representative sees leads
+assigned to them as CR, and CRM Admin / Admin / Super Admin see everything. Another user's lead id returns 404.
+Every create, update, delete, assignment, import and export writes an audit-log row.
+
+### Turning on the disabled integrations later
+
+**Facebook lead intake** (disabled until credentials exist):
+1. In **Settings, Integrations**, open `facebook` and save the `verify_token` and the `app_secret`
+   (both are stored encrypted; set `INTEGRATION_ENCRYPTION_KEY` first in production).
+2. In the Meta developer console, set the webhook URL to `https://<your-api-host>/api/v1/crm/facebook/webhook`
+   and use the same verify token. Meta signs each delivery with `X-Hub-Signature-256`; the endpoint checks it.
+3. In **CRM Settings, Campaigns**, enter each lead form's **Facebook Form ID** so leads map to a campaign.
+4. Native Meta notifications only carry a lead id. The next step is a Graph API fetch (page access token)
+   that reads the lead details and calls the existing inbox intake (`ingest_leads` in `crm/facebook.py`).
+   Until then they are logged as "Graph API not connected" and no lead is invented. The labelled
+   **TEST** button in the inbox lets reviewers practise the review flow.
+5. Auto-assign is OFF by default: turn it on and pick eligible users in CRM Settings.
+
+**SMS gateway** (disabled): confirming a send creates `MessageLog` rows with status `disabled` and the message
+"SMS gateway is not connected yet. Messages are saved in the queue and will not be sent." To enable, add a
+gateway adapter (a small module that reads `MessageLog` rows where `channel='sms'` and `status='disabled'`,
+calls the provider, then sets `sent` or `failed` with the provider response), store its credentials in
+Settings, Integrations, and run it from a background job. Templates, recipient selection, segment counting
+and history already work.
+
+## Authentication and permissions
+
+- Access tokens expire after `ACCESS_TOKEN_MINUTES`; refresh tokens rotate on
+  every use and only their SHA-256 hash is stored.
+- Five failed sign-ins lock the account for `LOGIN_LOCK_MINUTES`.
+- Forgot/reset flows store only a token hash and never reveal whether an email
+  exists.
+- Permissions are `view_all`, `view`, `edit` and `delete` per module group.
+  `view_all` widens a list to every record; otherwise scoped records are limited
+  to the signed-in user (own branch/employee/creator where applicable).
+- `Super Admin` bypasses the matrix. Other roles use the seeded or edited matrix.
+- Every mutating endpoint writes an audit log entry. Passwords and secrets are
+  never written to the log.
+- Integration credentials are encrypted at rest; the API returns only
+  `masked_hint` values and “Not connected yet” states.
+
+## Approvals and document numbers
+
+- A workflow has ordered layers; each layer names a role or a specific user.
+- A workflow with no layers auto-approves.
+- Super Admin may act on any pending layer; other users must match the exact
+  approver user or role.
+- Submitting, approving and rejecting are recorded with full history.
+- The document-number service produces values equivalent to the PostgreSQL
+  numbering function inside the application transaction, so it works on both
+  SQLite and PostgreSQL.
+
+## Notes about the reference SQL
+
+`docs/sunset-erp-phase0-schema.sql` was referenced in the brief but was not
+present in the workspace. The Phase 0 schema was reconstructed from the design
+document, then generated back to PostgreSQL reference SQL at
+`docs/sunset-erp-phase0-schema.generated.sql` so the intended production shape
+is reviewable. The runtime schema is owned by SQLAlchemy and the single Alembic
+migration.
+
+## Brand
+
+The Sunset Group emblem (sun, tower, palm and wave) is redrawn as vector SVG in
+`frontend/src/components/brand/LogoMark.tsx`, with the full lockup used on the
+sign-in and password screens. The favicon is `frontend/src/app/icon.svg`.
+
+## Phase 0 deliverables
+
+Implemented: login/refresh/logout/forgot/reset, current user, branches,
+departments, designations, employees, users, roles and permission matrix,
+approval workflows and requests, modules, financial years, settings,
+SMS/print templates, encrypted integrations, notifications, audit logs,
+attachments, import-job history, and the demo dashboard.
+
+Deliberately out of scope: CRM/Project/Inventory/Requisition/Accounts/Billing/
+HRM business screens and APIs, attendance, monthly tracker, live SMS/Facebook
+delivery, and Excel import processing (history UI only).

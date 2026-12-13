@@ -1,0 +1,151 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { ApiError, setAccessToken, setUnauthorizedHandler } from "@/lib/api";
+import type { PermissionAction, UserMe } from "@/lib/types";
+
+interface AuthContextValue {
+  user: UserMe | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<UserMe>;
+  logout: () => Promise<void>;
+  can: (group: string, action: PermissionAction) => boolean;
+  refreshUser: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+interface AuthResponse {
+  access_token?: string;
+  user?: UserMe;
+  detail?: string;
+  code?: string;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserMe | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const bootstrap = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/refresh", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        setUser(null);
+        return;
+      }
+      const data = (await response.json()) as AuthResponse;
+      if (data.access_token && data.user) {
+        setAccessToken(data.access_token);
+        setUser(data.user);
+      } else {
+        setUser(null);
+      }
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    void bootstrap();
+    return () => setUnauthorizedHandler(null);
+  }, [bootstrap]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const response = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify({ email, password }),
+    });
+    const data = (await response.json()) as AuthResponse & {
+      errors?: { field: string; message: string }[];
+    };
+    if (!response.ok) {
+      const fieldErrors = Object.fromEntries(
+        (data.errors ?? []).map((item) => [item.field, item.message]),
+      );
+      throw new ApiError(
+        response.status,
+        data.detail ?? "Could not sign in. Please try again.",
+        data.code ?? "login_failed",
+        fieldErrors,
+      );
+    }
+    if (data.access_token && data.user) {
+      setAccessToken(data.access_token);
+      setUser(data.user);
+      return data.user;
+    }
+    throw new ApiError(500, "The server returned an unexpected response.");
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      const token = (await import("@/lib/api")).getAccessToken();
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+    } finally {
+      setAccessToken(null);
+      setUser(null);
+      window.location.href = "/login";
+    }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    await bootstrap();
+  }, [bootstrap]);
+
+  const can = useCallback(
+    (group: string, action: PermissionAction) => {
+      const flags = user?.permissions?.[group];
+      if (!flags) return false;
+      if (action === "view") return flags.view || flags.view_all;
+      if (action === "view_all") return flags.view_all;
+      return flags[action];
+    },
+    [user],
+  );
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, can, refreshUser }),
+    [user, loading, login, logout, can, refreshUser],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+  return context;
+}
+
+export function canViewSettings(user: UserMe | null): boolean {
+  if (!user) return false;
+  return ["settings", "user_management", "roles_permissions", "approvals", "audit_logs", "integrations"].some(
+    (group) => Boolean(user.permissions[group]?.view || user.permissions[group]?.view_all),
+  );
+}

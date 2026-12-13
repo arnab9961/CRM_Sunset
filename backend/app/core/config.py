@@ -1,0 +1,51 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings. Every secret comes from the environment."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore"
+    )
+
+    app_name: str = "Sunset ERP"
+    version: str = "0.1.0"
+    environment: str = "development"
+    api_v1_prefix: str = "/api/v1"
+
+    # Required - deliberately has no default so a database path/password is never hardcoded.
+    database_url: str
+    jwt_secret: str
+    jwt_algorithm: str = "HS256"
+
+    access_token_minutes: int = 30
+    refresh_token_days: int = 7
+    login_max_attempts: int = 5
+    login_lock_minutes: int = 15
+
+    admin_email: str | None = None
+    admin_password: str | None = None
+    admin_name: str = "System Administrator"
+
+    cors_origins: str = "http://localhost:3000"
+    upload_dir: str = "./uploads"
+    max_upload_mb: int = 10
+    integration_encryption_key: str | None = None
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() in {"production", "prod"}
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
