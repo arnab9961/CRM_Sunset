@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/cn";
 
 /**
@@ -79,66 +81,16 @@ export function LogoMark({
   );
 }
 
-/**
- * Full Sunset Group lockup: emblem, curved tagline and wordmark.
- * Used on sign-in, password reset and other brand moments.
- */
-export function BrandLogo({ className }: { className?: string }) {
+/** The official Sunset Group logo (public/brand/sunset-group-logo.png, 264 x 215). */
+export function BrandLogo({ className, priority = false }: { className?: string; priority?: boolean }) {
   return (
-    <svg
-      viewBox="0 0 360 360"
-      className={cn("shrink-0", className)}
-      role="img"
-      aria-label="Sunset Group — Luxury & Recreation with Ethical Hospitality"
-    >
-      <rect width="360" height="360" rx="18" fill="#FFFFFF" />
-      <path
-        d="M52 128A136 136 0 0 1 308 128"
-        fill="none"
-        stroke="#E52329"
-        strokeWidth="8"
-        strokeLinecap="round"
-      />
-      <path id="sunset-tagline-path" d="M65 128A124 124 0 0 1 295 128" fill="none" />
-      <text fill="#1E9E45" fontFamily="Georgia, 'Times New Roman', serif" fontSize="12">
-        <textPath href="#sunset-tagline-path" startOffset="3%">
-          Luxury &amp; Recreation
-        </textPath>
-      </text>
-      <text fill="#1E9E45" fontFamily="Georgia, 'Times New Roman', serif" fontSize="12">
-        <textPath href="#sunset-tagline-path" startOffset="54%">
-          with Ethical Hospitality
-        </textPath>
-      </text>
-
-      <g transform="translate(90 60) scale(1.5)">
-        <EmblemShape />
-      </g>
-
-      <text
-        x="180"
-        y="309"
-        textAnchor="middle"
-        fill="#1E9E45"
-        fontFamily="'Arial Rounded MT Bold', 'Trebuchet MS', Verdana, sans-serif"
-        fontSize="82"
-        fontWeight="800"
-        letterSpacing="-2"
-      >
-        Sunset
-      </text>
-      <text
-        x="187"
-        y="341"
-        textAnchor="middle"
-        fill="#1E9E45"
-        fontFamily="Arial, Helvetica, sans-serif"
-        fontSize="19"
-        fontWeight="700"
-        letterSpacing="14"
-      >
-        GROUP
-      </text>
-    </svg>
+    <Image
+      src="/brand/sunset-group-logo.png"
+      alt="Sunset Group: Luxury & Recreation with Ethical Hospitality"
+      width={264}
+      height={215}
+      priority={priority}
+      className={cn("h-auto shrink-0 select-none", className)}
+    />
   );
 }

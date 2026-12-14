@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { REFRESH_COOKIE } from "@/lib/server-auth";
 
 // Pages a signed-out visitor may open.
-const PUBLIC_ROUTES = new Set(["/login", "/forgot-password", "/reset-password"]);
+const PUBLIC_ROUTES = new Set(["/login"]);
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -29,5 +29,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|brand/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
