@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileSpreadsheet, FileText, Filter, Info } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet, FileText, Filter } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -124,7 +124,6 @@ function ReportScreen({ slug }: { slug: string }) {
       <Card>
         <EmptyState
           title="Report not found"
-          message="This report does not exist. Go back to the list and pick one."
           action={
             <Link href="/crm/reports">
               <Button>All reports</Button>
@@ -244,14 +243,12 @@ function ReportViewer({ config }: { config: ReportConfig }) {
   };
 
   const summaryEntries = Object.entries(data?.summary ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== "");
-  const hasFilters = activeFilters > 0 || Boolean(range.from || range.to) || Boolean(debouncedSearch.trim());
   const rangeText = range.from || range.to ? `${range.from ? formatDate(range.from) : "the start"} to ${range.to ? formatDate(range.to) : "today"}` : "all dates";
 
   return (
     <>
       <PageHeader
         title={data?.title ?? "Report"}
-        description={data?.description ?? "Loading the report…"}
         breadcrumb={[{ label: "Reports", href: "/crm/reports" }, { label: data?.title ?? "Report" }]}
         actions={
           <>
@@ -316,11 +313,6 @@ function ReportViewer({ config }: { config: ReportConfig }) {
               else changeRange(rangeForDays(Number(value)));
             }}
           />
-          <div className="flex items-end">
-            <p className="pb-2 text-sm text-muted">
-              The dates filter {config.dateAppliesTo}.
-            </p>
-          </div>
         </CardBody>
       </Card>
 
@@ -328,13 +320,6 @@ function ReportViewer({ config }: { config: ReportConfig }) {
         Showing <strong>{data?.scope_label?.toLowerCase() ?? "your leads"}</strong> · {rangeText}
         {data?.include_junk ? " · junk leads included" : ""}
       </p>
-
-      {data?.limits_note && (
-        <div className="mb-4 flex gap-2 rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-info" role="note">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>{data.limits_note}</p>
-        </div>
-      )}
 
       {summaryEntries.length > 0 && !loading && (
         <div className="mb-4 flex flex-wrap gap-1.5" aria-label="Report summary">
@@ -351,7 +336,6 @@ function ReportViewer({ config }: { config: ReportConfig }) {
           <CardBody>
             <HorizontalBarChart
               title="Sales funnel"
-              subtitle="Leads that reached each stage, in funnel order. Each bar can only be as long as the one above it."
               data={data.chart.map((item, index) => ({
                 ...item,
                 note: data.rows[index]?.step_pct !== null && data.rows[index]?.step_pct !== undefined && index > 0 ? `${data.rows[index].step_pct}% of previous` : undefined,
@@ -391,13 +375,12 @@ function ReportViewer({ config }: { config: ReportConfig }) {
           setOrder(nextOrder);
           setPage(1);
         }}
-        emptyTitle="Nothing to show"
-        emptyMessage={hasFilters ? config.emptyMessage : "There is no data for this report yet."}
+        emptyTitle="No data found"
         minWidthClass={minWidthFor(data?.columns.length ?? 6)}
         totalsRow={totalsRow}
       />
       {data?.totals && !loading && data.rows.length > 0 && (
-        <p className="mt-2 text-xs text-muted">The bottom row adds up every row of the report, not just this page.</p>
+        <p className="mt-2 text-xs text-muted">Totals cover all rows.</p>
       )}
 
       <FilterDrawer
@@ -441,7 +424,7 @@ function ReportViewer({ config }: { config: ReportConfig }) {
             value={draft.stage_id}
             onChange={(event) => setDraft({ ...draft, stage_id: event.target.value })}
             options={toOptions(lookups["lead-stages"], "Any stage")}
-            helper="Uses the stage the lead is in now."
+           
           />
         )}
         {has("project") && (
@@ -479,7 +462,6 @@ function ReportViewer({ config }: { config: ReportConfig }) {
         {config.junkToggle && (
           <Checkbox
             label="Include junk leads"
-            helper="Junk leads are left out unless you tick this."
             checked={draft.include_junk}
             onChange={(event) => setDraft({ ...draft, include_junk: event.target.checked })}
           />

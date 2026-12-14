@@ -202,7 +202,6 @@ function FacebookInbox() {
     <>
       <PageHeader
         title="Facebook inbox"
-        description="Leads from Facebook wait here for a person to check them before they become CRM leads."
         breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Facebook inbox" }]}
         actions={
           <>
@@ -227,19 +226,13 @@ function FacebookInbox() {
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <div>
           <p className="font-semibold">{status?.connected ? "Credentials saved" : "Not connected yet"}</p>
-          <p>
-            {status?.message ??
-              "Not connected yet. New Facebook leads will not arrive until Facebook is set up in Settings > Integrations."}
-          </p>
+          <p>{status?.connected ? status.message : "Add the Facebook credentials in Settings → Integrations."}</p>
           {status && (
             <p className="mt-1 text-xs">
               Verify token: {status.has_verify_token ? "saved" : "missing"} · App secret: {status.has_app_secret ? "saved" : "missing"} · Webhook address:{" "}
               <code>{status.webhook_path}</code>
             </p>
           )}
-          <p className="mt-1 text-xs">
-            Leads are never created from unsigned requests. Rows marked TEST were added by a person to practise and did not come from Facebook.
-          </p>
         </div>
       </div>
 
@@ -291,12 +284,7 @@ function FacebookInbox() {
             options={toOptions(lookups["campaigns"], "All campaigns")}
           />
         }
-        emptyTitle="Nothing to review"
-        emptyMessage={
-          status?.connected
-            ? "New Facebook leads will appear here as soon as they arrive."
-            : "Facebook is not connected yet, so no leads can arrive. Once it is connected, new leads will wait here for review."
-        }
+        emptyTitle="No leads found"
         minWidthClass="min-w-[1100px]"
       />
 
@@ -333,7 +321,7 @@ function FacebookInbox() {
         open={testOpen}
         onClose={() => setTestOpen(false)}
         onDone={() => {
-          toast.info("A TEST lead was added. It did not come from Facebook.");
+          toast.info("Test lead added.");
           setTestOpen(false);
           void load();
         }}
@@ -341,7 +329,7 @@ function FacebookInbox() {
       <ConfirmDialog
         open={deleteRow !== null}
         title="Remove this Facebook lead?"
-        message={`${deleteRow?.name ?? "This lead"} will be removed from the inbox. This does not touch any CRM lead.`}
+        message={`Remove ${deleteRow?.name ?? "this lead"} from the inbox?`}
         confirmLabel="Remove"
         onClose={() => setDeleteRow(null)}
         onConfirm={() => {
@@ -420,7 +408,6 @@ function ConvertDialog({
     <FormModal
       open
       title="Convert to CRM lead"
-      description={`${row.name} will become a lead with source Facebook${row.campaign_name ? ` and campaign ${row.campaign_name}` : ""}.`}
       onClose={onClose}
       busy={busy}
       footer={
@@ -446,7 +433,6 @@ function ConvertDialog({
             value={mobile}
             onChange={(event) => setMobile(event.target.value)}
             placeholder="01XXXXXXXXX"
-            helper="This lead came without a usable mobile number. Ask for one before converting. A made-up number is never used."
           />
         )}
         <Select
@@ -456,13 +442,8 @@ function ConvertDialog({
           options={[
             { value: "user", label: "Choose a person" },
             { value: "auto", label: "Pick automatically by performance" },
-            { value: "unassigned", label: "Leave unassigned for now" },
+            { value: "unassigned", label: "Leave unassigned" },
           ]}
-          helper={
-            mode === "auto"
-              ? "Uses the last 30 days of conversion, follow-up completion and open workload for the eligible people in Auto-assign settings. If nobody is eligible, the lead stays unassigned and CRM admins are notified."
-              : undefined
-          }
         />
         {mode === "user" && (
           <Select label="Assign to" value={userId} onChange={(event) => setUserId(event.target.value)} options={userOptions(users, "Choose a user")} />
@@ -515,7 +496,6 @@ function EditDialog({ row, onClose, onDone }: { row: FbRow | null; onClose: () =
     <FormModal
       open
       title="Fix Facebook lead details"
-      description="Correct the details before converting. Duplicates are checked again when you save."
       onClose={onClose}
       busy={busy}
       footer={
@@ -533,7 +513,7 @@ function EditDialog({ row, onClose, onDone }: { row: FbRow | null; onClose: () =
         <Input label="Name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
         <Input label="Mobile" value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value })} placeholder="01XXXXXXXXX" />
         <Input label="Email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        <Input label="Project" value={form.project_name} onChange={(event) => setForm({ ...form, project_name: event.target.value })} helper="If it matches a project name in CRM Settings it is linked automatically." />
+        <Input label="Project" value={form.project_name} onChange={(event) => setForm({ ...form, project_name: event.target.value })} />
         <Textarea label="Remarks" rows={3} value={form.remarks} onChange={(event) => setForm({ ...form, remarks: event.target.value })} />
         {error && (
           <p className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
@@ -585,7 +565,6 @@ function TransferDialog({
     <FormModal
       open
       title="Send to a reviewer"
-      description={`Choose who should review and convert ${row.name}. They become the suggested owner when the lead is converted.`}
       onClose={onClose}
       busy={busy}
       size="sm"
@@ -646,7 +625,6 @@ function TestDialog({ open, onClose, onDone }: { open: boolean; onClose: () => v
     <FormModal
       open={open}
       title="Add a TEST lead"
-      description="For practising only. This row is marked TEST, is not from Facebook and sends no notification."
       onClose={onClose}
       busy={busy}
       size="sm"
@@ -664,7 +642,7 @@ function TestDialog({ open, onClose, onDone }: { open: boolean; onClose: () => v
       <div className="space-y-3">
         <Input label="Name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
         <Input label="Mobile" value={form.mobile} onChange={(event) => setForm({ ...form, mobile: event.target.value })} placeholder="01XXXXXXXXX" />
-        <Input label="Facebook form id" value={form.form_id} onChange={(event) => setForm({ ...form, form_id: event.target.value })} helper="Matches the campaign that has this Form ID." />
+        <Input label="Facebook form id" value={form.form_id} onChange={(event) => setForm({ ...form, form_id: event.target.value })} />
         <Input label="Project" value={form.project} onChange={(event) => setForm({ ...form, project: event.target.value })} />
         {error && (
           <p className="text-sm text-danger" role="alert">

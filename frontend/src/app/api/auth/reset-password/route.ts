@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     return NextResponse.json(data, { status: upstream.status });
   } catch {
     return NextResponse.json(
-      { detail: "Cannot reach the Sunset ERP API. Please try again.", code: "api_unavailable" },
+      { detail: "Cannot reach the Sunset CRM API. Please try again.", code: "api_unavailable" },
       { status: 503 },
     );
   }

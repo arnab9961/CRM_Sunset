@@ -98,7 +98,6 @@ function AutoAssign() {
     <>
       <PageHeader
         title="Facebook auto-assign"
-        description="Choose whether new Facebook leads can be given to the best-performing salesperson automatically."
         breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Settings", href: "/crm/settings" }, { label: "Auto-assign" }]}
         actions={
           canEdit && (
@@ -115,30 +114,22 @@ function AutoAssign() {
       )}
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Turn it on" description="It is off by default. When off, you pick the owner yourself when converting." />
+          <CardHeader title="Auto-assign" />
           <CardBody className="space-y-4">
             <div className="flex items-center gap-3">
               <Switch checked={enabled} onChange={setEnabled} label="Auto-assign Facebook leads" disabled={!canEdit} />
               <span className="text-sm font-semibold text-ink">{enabled ? "On" : "Off"}</span>
             </div>
-            <p className="text-sm text-muted">
-              When on, converting an inbox lead without choosing a person picks the best-scoring eligible person. If nobody is eligible, the lead stays
-              unassigned and CRM admins get a notification. Each choice is saved in the lead&apos;s assignment history with the score.
-            </p>
             <div className="grid gap-3 sm:grid-cols-3">
               <Input label="Conversion weight" type="number" min="0" step="0.1" value={weights.conversion} disabled={!canEdit} onChange={(event) => setWeights({ ...weights, conversion: event.target.value })} />
               <Input label="Follow-up weight" type="number" min="0" step="0.1" value={weights.follow_up} disabled={!canEdit} onChange={(event) => setWeights({ ...weights, follow_up: event.target.value })} />
               <Input label="Workload weight" type="number" min="0" step="0.1" value={weights.load} disabled={!canEdit} onChange={(event) => setWeights({ ...weights, load: event.target.value })} />
             </div>
-            <p className="text-sm text-muted">
-              The score looks at the last 30 days: how many assigned leads were converted or sold, how many follow-ups were done on time, and how few open
-              leads the person already has. Bigger weight means that part matters more.
-            </p>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Who can receive leads" description="Only ticked people are considered. If none are ticked, nobody is eligible." />
+          <CardHeader title="Eligible people" />
           <CardBody>
             <div className="max-h-72 overflow-y-auto rounded-lg border border-border p-2">
               {users.map((person) => (
@@ -157,7 +148,7 @@ function AutoAssign() {
         </Card>
       </div>
 
-      <h2 className="mb-3 mt-6 text-base font-semibold text-ink">Current scores (saved settings)</h2>
+      <h2 className="mb-3 mt-6 text-base font-semibold text-ink">Current scores</h2>
       {data && data.scores.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <table className="w-full min-w-[560px] text-left text-sm">
@@ -184,7 +175,7 @@ function AutoAssign() {
           </table>
         </div>
       ) : (
-        <EmptyState title="No eligible people yet" message="Tick people above and save to see their scores." />
+        <EmptyState title="No scores yet" />
       )}
     </>
   );

@@ -23,7 +23,7 @@ export function AuthCard({
         <BrandLogo className="h-48 w-48 sm:h-52 sm:w-52" />
       </Link>
       <p className="mb-5 text-center text-sm font-semibold text-ink">
-        Sunset ERP
+        Sunset CRM
         <span className="ml-2 font-normal text-muted">Real estate operations</span>
       </p>
 

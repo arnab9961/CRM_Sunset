@@ -67,7 +67,7 @@ function CustomerDetail() {
     return (
       <EmptyState
         title="Customer not available"
-        message={error ?? "This customer does not exist or is outside your lead scope."}
+        message={error ?? "Customer not found."}
         action={
           <Button variant="secondary" onClick={() => void load()}>
             Try again
@@ -97,7 +97,7 @@ function CustomerDetail() {
 
       {customer.same_mobile_count > 0 && (
         <p className="mb-4 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-ink" role="status">
-          {customer.same_mobile_count} other customer record(s) use this mobile number. Check that this is not a duplicate.
+          {customer.same_mobile_count} other customer(s) share this mobile number.
         </p>
       )}
 
@@ -122,7 +122,7 @@ function CustomerDetail() {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Linked lead" description="The original lead and all of its history stay connected to this customer." />
+          <CardHeader title="Linked lead" />
           {lead ? (
             <CardBody>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -143,16 +143,16 @@ function CustomerDetail() {
               )}
             </CardBody>
           ) : (
-            <EmptyState title="Source lead not available" message="The original lead was removed, but this customer record is kept." />
+            <EmptyState title="Source lead not available" />
           )}
         </Card>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Lead history" description="Stage changes, including the conversion." />
+          <CardHeader title="Lead history" />
           {customer.stage_journey.length === 0 ? (
-            <EmptyState title="No history yet" message="Stage changes of the linked lead will appear here." />
+            <EmptyState title="No history yet" />
           ) : (
             <ol className="p-4">
               {customer.stage_journey.map((item) => (
@@ -179,9 +179,9 @@ function CustomerDetail() {
         </Card>
 
         <Card>
-          <CardHeader title="Negotiation rounds" description="Price discussions held before conversion." />
+          <CardHeader title="Negotiation rounds" />
           {customer.negotiations.length === 0 ? (
-            <EmptyState title="No negotiation rounds" message="Rounds recorded on the lead will appear here." />
+            <EmptyState title="No negotiation rounds" />
           ) : (
             <ul className="divide-y divide-border">
               {customer.negotiations.map((item) => (

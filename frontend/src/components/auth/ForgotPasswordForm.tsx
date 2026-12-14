@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
   return (
     <AuthCard
       title="Reset your password"
-      description="Enter the email address linked to your account. We will prepare a reset link if the account exists."
+      description="Enter your email to get a reset link."
       footer={
         <Link
           href="/login"
@@ -71,10 +71,6 @@ export function ForgotPasswordForm() {
           {devToken && (
             <div className="rounded-lg border border-info/30 bg-info-soft px-3 py-3 text-sm text-info">
               <p className="font-semibold">Development only</p>
-              <p className="mt-1 leading-relaxed">
-                Email delivery is not connected yet. Use this reset link to continue
-                testing.
-              </p>
               <Link
                 href={`/reset-password?token=${encodeURIComponent(devToken)}`}
                 className="mt-2 inline-flex min-h-11 items-center font-semibold underline"
@@ -83,10 +79,6 @@ export function ForgotPasswordForm() {
               </Link>
             </div>
           )}
-          <p className="text-sm text-muted">
-            If you do not see an email, wait a moment and try again, or ask your
-            administrator to reset your password.
-          </p>
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-4">

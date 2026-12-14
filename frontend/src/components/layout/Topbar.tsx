@@ -6,7 +6,6 @@ import {
   ChevronDown,
   LogOut,
   Menu,
-  Moon,
   Search,
   Settings,
   UserCircle2,
@@ -243,7 +242,6 @@ function ProfileMenu() {
 
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { user } = useAuth();
-  const { info } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
@@ -299,7 +297,6 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
                     >
                       <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
                       <span>{item.label}</span>
-                      {item.soon && <span className="ml-auto rounded bg-neutralsoft px-1.5 py-0.5 text-[10px] font-semibold text-muted">Coming soon</span>}
                     </button>
                   </li>
                 );
@@ -323,9 +320,9 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <Link href="/dashboard" className="flex items-center gap-2 lg:hidden" aria-label="Sunset ERP dashboard">
+        <Link href="/dashboard" className="flex items-center gap-2 lg:hidden" aria-label="Sunset CRM dashboard">
           <LogoMark className="h-8 w-8" />
-          <span className="hidden text-sm font-bold text-ink sm:block">Sunset ERP</span>
+          <span className="hidden text-sm font-bold text-ink sm:block">Sunset CRM</span>
         </Link>
 
         <div className="hidden w-full max-w-xs md:block lg:max-w-sm">{searchBox}</div>
@@ -341,15 +338,6 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
             {mobileSearch ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
           </button>
           <NotificationBell />
-          <button
-            type="button"
-            onClick={() => info("Dark mode is not available yet", "This button is a placeholder for a later step.")}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-neutralsoft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            aria-label="Dark mode coming soon"
-            title="Dark mode (coming soon)"
-          >
-            <Moon className="h-5 w-5" aria-hidden="true" />
-          </button>
           <ProfileMenu />
         </div>
       </div>

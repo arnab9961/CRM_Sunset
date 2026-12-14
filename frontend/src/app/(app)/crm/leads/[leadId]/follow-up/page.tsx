@@ -73,7 +73,7 @@ function Workspace() {
     return (
       <EmptyState
         title="Lead not available"
-        message={error ?? "This lead may have been deleted, or you do not have access to it."}
+        message={error ?? "Lead not found."}
         action={
           <Link href="/crm/leads">
             <Button variant="secondary">Back to leads</Button>
@@ -104,7 +104,6 @@ function Workspace() {
     <>
       <PageHeader
         title="New follow-up"
-        description="Record what happened and plan the next step. Saving may change the stage automatically."
         breadcrumb={[
           { label: "CRM", href: "/crm" },
           { label: "Leads", href: "/crm/leads" },
@@ -166,9 +165,9 @@ function Workspace() {
           </Card>
 
           <Card>
-            <CardHeader title="Recent follow-ups" description="The last three conversations." />
+            <CardHeader title="Recent follow-ups" />
             {recent.length === 0 ? (
-              <p className="p-4 text-sm text-muted">No follow-ups yet. This will be the first one.</p>
+              <p className="p-4 text-sm text-muted">No follow-ups yet.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {recent.map((item) => (
@@ -187,7 +186,7 @@ function Workspace() {
         </div>
 
         <Card>
-          <CardHeader title="Follow-up details" description="Fields marked * are required." />
+          <CardHeader title="Follow-up details" />
           <CardBody>
             <FollowUpForm
               lead={lead}

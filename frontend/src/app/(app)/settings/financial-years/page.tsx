@@ -9,10 +9,10 @@ import type { FinancialYear } from "@/lib/types";
 
 const fields: ResourceField[] = [
   { name: "name", label: "Financial year name", type: "text", required: true, placeholder: "FY 2026-2027" },
-  { name: "start_date", label: "Start date", type: "date", required: true, helper: "Example: 1 July 2026." },
-  { name: "end_date", label: "End date", type: "date", required: true, helper: "Must be after the start date." },
-  { name: "is_current", label: "Current financial year", type: "checkbox", helper: "Only one year can be current. Selecting this clears the previous current year.", colSpan: 2 },
-  { name: "is_closed", label: "Closed", type: "checkbox", helper: "Closed years keep their history but should not accept new entries.", colSpan: 2 },
+  { name: "start_date", label: "Start date", type: "date", required: true },
+  { name: "end_date", label: "End date", type: "date", required: true },
+  { name: "is_current", label: "Current financial year", type: "checkbox", colSpan: 2 },
+  { name: "is_closed", label: "Closed", type: "checkbox", colSpan: 2 },
 ];
 
 const columns: DataColumn<FinancialYear>[] = [
@@ -38,7 +38,6 @@ export default function FinancialYearsPage() {
     <PermissionGate group="accounts">
       <ResourcePage<FinancialYear>
         title="Financial Years"
-        description="Accounting periods. The current year is used by later Accounts and Billing modules."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Financial Years" }]}
         endpoint="financial-years"
         permissionGroup="accounts"
@@ -46,8 +45,7 @@ export default function FinancialYearsPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search financial years…"
-        emptyTitle="No financial years yet"
-        emptyMessage="Add a financial year and mark it as current."
+        emptyTitle="No financial years found"
         rowLabel={(row) => row.name}
         defaultSort="created_at"
         defaultOrder="desc"

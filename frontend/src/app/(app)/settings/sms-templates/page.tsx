@@ -15,7 +15,6 @@ const fields: ResourceField[] = [
     type: "text",
     required: true,
     placeholder: "booking",
-    helper: "A short key such as booking, payment or due. Later modules use it to pick the template.",
   },
   {
     name: "body",
@@ -24,7 +23,6 @@ const fields: ResourceField[] = [
     required: true,
     colSpan: 2,
     placeholder: "Dear {customer_name}, your booking {booking_no} is confirmed.",
-    helper: "Use placeholders in curly braces. SMS is not sent until a gateway is connected.",
   },
   { name: "is_active", label: "Active template", type: "checkbox", defaultValue: true, colSpan: 2 },
 ];
@@ -50,7 +48,6 @@ export default function SmsTemplatesPage() {
     <PermissionGate group="settings">
       <ResourcePage<SmsTemplate>
         title="SMS Templates"
-        description="Ready-to-use messages for later CRM and Billing events. No SMS is sent in this phase."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "SMS Templates" }]}
         endpoint="sms-templates"
         permissionGroup="settings"
@@ -58,8 +55,7 @@ export default function SmsTemplatesPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search templates by name, key or message…"
-        emptyTitle="No SMS templates yet"
-        emptyMessage="Add a template so later modules can send consistent messages."
+        emptyTitle="No SMS templates found"
         rowLabel={(row) => row.name}
         defaultSort="created_at"
         defaultOrder="desc"

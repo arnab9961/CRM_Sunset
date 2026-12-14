@@ -5,12 +5,9 @@ import {
   Bell,
   Blocks,
   Building2,
-  CalendarRange,
   GitBranch,
-  Info,
   MessageSquare,
   PlugZap,
-  Printer,
   ScrollText,
   ShieldCheck,
   Upload,
@@ -34,32 +31,28 @@ const icons: Record<string, LucideIcon> = {
   "/settings/roles": ShieldCheck,
   "/settings/approvals": ShieldCheck,
   "/settings/modules": Blocks,
-  "/settings/financial-years": CalendarRange,
   "/settings/sms-templates": MessageSquare,
-  "/settings/print-templates": Printer,
   "/settings/integrations": PlugZap,
   "/settings/audit-logs": ScrollText,
   "/settings/notifications": Bell,
   "/settings/import-jobs": Upload,
 };
 
-const livePaths = new Set([
-  "/settings/branches",
-  "/settings/departments",
-  "/settings/designations",
-  "/settings/employees",
-  "/settings/users",
-  "/settings/roles",
-  "/settings/approvals",
-  "/settings/modules",
-  "/settings/financial-years",
-  "/settings/sms-templates",
-  "/settings/print-templates",
-  "/settings/integrations",
-  "/settings/audit-logs",
-  "/settings/notifications",
-  "/settings/import-jobs",
-]);
+const shortDescriptions: Record<string, string> = {
+  "/settings/branches": "Offices and locations.",
+  "/settings/departments": "Company departments.",
+  "/settings/designations": "Job titles.",
+  "/settings/employees": "Employee records.",
+  "/settings/users": "Login accounts.",
+  "/settings/roles": "Access by module.",
+  "/settings/approvals": "Approval workflows.",
+  "/settings/modules": "Enable or disable modules.",
+  "/settings/sms-templates": "Message templates.",
+  "/settings/integrations": "SMS, Facebook and email.",
+  "/settings/audit-logs": "Change history.",
+  "/settings/notifications": "Your alerts.",
+  "/settings/import-jobs": "Import history.",
+};
 
 export default function SettingsHomePage() {
   const { user, can } = useAuth();
@@ -79,18 +72,8 @@ export default function SettingsHomePage() {
     <>
       <PageHeader
         title="Settings"
-        description="Organisation, people, permissions and system setup. These screens use the live API."
         breadcrumb={[{ label: "Dashboard", href: "/dashboard" }, { label: "Settings" }]}
       />
-
-      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-info/25 bg-info-soft px-4 py-3">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
-        <p className="text-sm text-info">
-          <span className="font-semibold">Foundation settings are live.</span> Changes
-          here are saved to the API and recorded in the audit log. Modules that are not
-          built yet stay labelled as coming soon.
-        </p>
-      </div>
 
       <div className="space-y-6">
         {groups.map((group) => (
@@ -102,9 +85,6 @@ export default function SettingsHomePage() {
               >
                 {group.title}
               </h2>
-              <span className="text-xs font-medium text-muted">
-                {group.items.length} {group.items.length === 1 ? "screen" : "screens"}
-              </span>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {group.items.map((item) => {
@@ -128,11 +108,8 @@ export default function SettingsHomePage() {
                           />
                         </div>
                         <p className="mt-0.5 text-sm leading-relaxed text-muted">
-                          {item.description}
+                          {shortDescriptions[item.href] ?? item.description}
                         </p>
-                        <span className="mt-2 inline-flex rounded bg-success-soft px-1.5 py-0.5 text-[11px] font-semibold text-success">
-                          {livePaths.has(item.href) ? "Live API" : "Available"}
-                        </span>
                       </div>
                     </div>
                   </Link>

@@ -103,7 +103,6 @@ export function CompleteVisitModal({ visit, onClose, onSaved, onError }: DialogP
       <div className="space-y-3">
         <Textarea
           label="What happened?"
-          helper="This is saved in the lead's follow-up history."
           rows={3}
           value={outcome}
           onChange={(event) => setOutcome(event.target.value)}
@@ -112,7 +111,6 @@ export function CompleteVisitModal({ visit, onClose, onSaved, onError }: DialogP
         />
         <Select
           label="Communication status"
-          helper="If this status is linked to a stage, the lead moves to that stage."
           value={statusId || defaultStatus}
           onChange={(event) => setStatusId(event.target.value)}
           options={toOptions(lookups["communication-statuses"], "Choose a status")}
@@ -126,7 +124,7 @@ export function CompleteVisitModal({ visit, onClose, onSaved, onError }: DialogP
             { value: "call", label: "Phone call" },
             { value: "task", label: "Task" },
             { value: "visit", label: "Another visit" },
-            { value: "stop", label: "Stop: nothing more planned" },
+            { value: "stop", label: "Stop: nothing planned" },
           ]}
         />
         {nextType !== "stop" && (
@@ -177,7 +175,6 @@ export function CancelVisitModal({ visit, onClose, onSaved, onError }: DialogPro
     >
       <Textarea
         label="Reason"
-        helper="If this visit is the lead's next activity, the reminder is removed."
         rows={3}
         value={reason}
         onChange={(event) => setReason(event.target.value)}

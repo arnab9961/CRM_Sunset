@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.models import (
     AuditLog,
     CrmCampaign,
+    CrmProjectLookup,
     CrmFbLead,
     CrmLead,
     CrmLeadAssignment,
@@ -98,8 +99,8 @@ def test_bad_or_missing_signature_is_rejected(client, db):
 def test_signed_payload_fills_inbox_with_campaign_duplicates_and_native_notice(client, db):
     admin = auth_headers(login(client))
     _connect(client, admin)
-    campaign = db.scalar(select(CrmCampaign).where(CrmCampaign.name == "Eid Campaign"))
-    campaign.facebook_form_id = "form-555"
+    campaign = CrmCampaign(name="Eid Campaign", facebook_form_id="form-555", is_active=True)
+    db.add_all([campaign, CrmProjectLookup(name="Sunset Lake View", is_active=True)])
     db.commit()
     _create_lead(client, admin, name="Existing Owner", mobile="01777000004")
 
@@ -151,8 +152,8 @@ def test_convert_needs_valid_mobile_and_keeps_source_and_campaign(client, db):
     admin = auth_headers(login(client))
     _connect(client, admin)
     rep = _create_sales_user(db, "fb.rep@example.com", "Fb Rep")
-    campaign = db.scalar(select(CrmCampaign).where(CrmCampaign.name == "Winter Campaign"))
-    campaign.facebook_form_id = "form-w"
+    campaign = CrmCampaign(name="Winter Campaign", facebook_form_id="form-w", is_active=True)
+    db.add_all([campaign, CrmProjectLookup(name="Sunset Project One", is_active=True)])
     db.commit()
     _post_signed(
         client,

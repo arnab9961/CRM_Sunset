@@ -10,7 +10,7 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", case_sensitive=False, extra="ignore"
     )
 
-    app_name: str = "Sunset ERP"
+    app_name: str = "Sunset CRM"
     version: str = "0.1.0"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"

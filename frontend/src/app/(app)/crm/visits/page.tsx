@@ -231,7 +231,6 @@ function VisitsWorkspace() {
     <>
       <PageHeader
         title="Visits"
-        description="Schedule site visits, see them by day and track which visits were missed. Employee summaries respect your lead scope."
         actions={
           can("crm", "edit") ? (
             <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setScheduleOpen(true)}>
@@ -243,9 +242,9 @@ function VisitsWorkspace() {
 
       <section aria-label="Visit summary" className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Card>
-          <CardHeader title="Employee summary" description="Scheduled, visited, cancelled and missed visits." />
+          <CardHeader title="Employee summary" />
           {summary.length === 0 ? (
-            <EmptyState title="No visits in this range" message="Adjust the dates or schedule a visit." />
+            <EmptyState title="No visits in this range" />
           ) : (
             <div className="table-scroll overflow-x-auto">
               <table className="w-full min-w-[480px]">
@@ -305,7 +304,7 @@ function VisitsWorkspace() {
             <CalendarDays className="h-4 w-4" aria-hidden="true" /> By day
           </button>
         </div>
-        <p className="text-sm text-muted">{formatNumber(total)} visit(s). Missed means a scheduled visit whose time has passed.</p>
+        <p className="text-sm text-muted">{formatNumber(total)} visit(s)</p>
       </div>
 
       {view === "calendar" && (
@@ -335,7 +334,6 @@ function VisitsWorkspace() {
           onPageChange={setPage}
           onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
           emptyTitle="No visits found"
-          emptyMessage="Schedule a visit from a lead or use the button above."
           minWidthClass="min-w-[840px]"
         />
       ) : loading ? (
@@ -346,7 +344,7 @@ function VisitsWorkspace() {
       ) : error ? (
         <EmptyState title="Visits could not be loaded" message={error} action={<Button variant="secondary" onClick={() => void load()}>Try again</Button>} />
       ) : grouped.length === 0 ? (
-        <EmptyState title="No visits in this range" message="Change the dates or schedule a visit." />
+        <EmptyState title="No visits in this range" />
       ) : (
         <div className="space-y-4">
           {grouped.map(([day, visits]) => (
@@ -502,7 +500,6 @@ function ScheduleVisitModal({
     <FormModal
       open
       title="Schedule visit"
-      description="Link the visit to a lead, then choose the place, date and owner."
       onClose={onClose}
       busy={busy}
       footer={
@@ -540,7 +537,7 @@ function ScheduleVisitModal({
             ))}
           </ul>
         ) : debounced.trim().length >= 2 ? (
-          <p className="text-sm text-muted">No accessible leads match that search.</p>
+          <p className="text-sm text-muted">No leads found.</p>
         ) : null}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select
@@ -556,7 +553,7 @@ function ScheduleVisitModal({
             <Select label="Task type" value={taskTypeId} onChange={(event) => setTaskTypeId(event.target.value)} options={toOptions(lookups["task-types"], "Choose a task type")} />
           )}
           <Select label="Visit place" value={placeId} onChange={(event) => setPlaceId(event.target.value)} options={toOptions(lookups["visit-places"], "Choose a place")} />
-          <Select label="Assigned to" helper="Leave empty to use the lead's sales executive." value={userId} onChange={(event) => setUserId(event.target.value)} options={userOptions(users, "Lead's sales executive")} />
+          <Select label="Assigned to" value={userId} onChange={(event) => setUserId(event.target.value)} options={userOptions(users, "Lead's sales executive")} />
           <DateInput label="Visit date" min={currentDateInputValue()} value={date} onChange={(event) => setDate(event.target.value)} />
           <Input label="Visit time" type="time" value={time} onChange={(event) => setTime(event.target.value)} />
           <Textarea label="Note" className="sm:col-span-2" rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
@@ -593,7 +590,6 @@ function MonthGrid({
     <Card className="mb-4">
       <CardHeader
         title={label}
-        description="Tap a day to see only its visits. Red numbers are missed visits."
         action={
           <div className="flex items-center gap-1">
             <Button size="sm" variant="secondary" aria-label="Previous month" onClick={() => shift(-1)}>

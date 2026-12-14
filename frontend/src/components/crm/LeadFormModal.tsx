@@ -206,11 +206,6 @@ export function LeadFormModal({
     <FormModal
       open={open}
       title={lead ? `Edit ${lead.lead_code}` : "New lead"}
-      description={
-        lead
-          ? "Update the lead details. Assignment and stage changes are recorded in the history."
-          : "Capture a lead. The lead code is generated automatically."
-      }
       onClose={onClose}
       size="lg"
       busy={busy}
@@ -252,7 +247,7 @@ export function LeadFormModal({
               {duplicate && (
                 <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-warning" role="status">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{duplicate} You can still save, but check this is not a duplicate.</span>
+                  <span>{duplicate}</span>
                 </p>
               )}
               {!duplicate && checking && <p className="mt-1.5 text-sm text-muted">Checking for duplicates…</p>}
@@ -307,14 +302,12 @@ export function LeadFormModal({
               type="date"
               value={form.birth_date}
               onChange={(event) => update("birth_date", event.target.value)}
-              helper="Used for birthday wishes."
             />
             <Input
               label="Anniversary"
               type="date"
               value={form.anniversary_date}
               onChange={(event) => update("anniversary_date", event.target.value)}
-              helper="Used for anniversary wishes."
             />
           </div>
           <Textarea
@@ -387,7 +380,7 @@ export function LeadFormModal({
             rows={2}
             value={form.note}
             onChange={(event) => update("note", event.target.value)}
-            placeholder="Anything the next person should know about this lead."
+            placeholder="Note"
           />
         )}
       </form>

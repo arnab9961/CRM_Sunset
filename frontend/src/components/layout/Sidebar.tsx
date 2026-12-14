@@ -90,7 +90,7 @@ export function SidebarContent({
         <LogoMark className="h-9 w-9" variant="light" />
         {!collapsed && (
           <div className="min-w-0">
-            <p className="truncate text-base font-bold leading-tight">Sunset ERP</p>
+            <p className="truncate text-base font-bold leading-tight">Sunset CRM</p>
             <p className="truncate text-[11px] text-white/60">Sunset Group</p>
           </div>
         )}
@@ -163,7 +163,6 @@ export function SidebarContent({
             <LogOut className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-        {!collapsed && <p className="mt-2 px-2 text-[10px] uppercase tracking-wider text-white/40">Single company · v0.1</p>}
       </div>
     </div>
   );

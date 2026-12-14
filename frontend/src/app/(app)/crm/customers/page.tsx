@@ -111,7 +111,6 @@ function CustomersWorkspace() {
     <>
       <PageHeader
         title="Customers"
-        description="Leads become customers after conversion. The original lead and its full history stay linked."
       />
 
       <Card className="mb-4">
@@ -148,8 +147,7 @@ function CustomersWorkspace() {
           setPageSize(size);
           setPage(1);
         }}
-        emptyTitle="No customers yet"
-        emptyMessage="Customers appear here after you convert a lead. Open a lead and choose Convert to customer."
+        emptyTitle="No customers found"
         minWidthClass="min-w-[760px]"
       />
 

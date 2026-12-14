@@ -9,7 +9,7 @@ import type { Department } from "@/lib/types";
 
 const fields: ResourceField[] = [
   { name: "name", label: "Department name", type: "text", required: true, placeholder: "Sales" },
-  { name: "code", label: "Department code", type: "text", required: true, placeholder: "SALES", helper: "A short unique code for reports and imports." },
+  { name: "code", label: "Department code", type: "text", required: true, placeholder: "SALES" },
   { name: "is_active", label: "Active department", type: "checkbox", defaultValue: true },
 ];
 
@@ -34,7 +34,6 @@ export default function DepartmentsPage() {
     <PermissionGate group="settings">
       <ResourcePage<Department>
         title="Departments"
-        description="Departments group employees and designations across the company."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Departments" }]}
         endpoint="departments"
         permissionGroup="settings"
@@ -42,8 +41,7 @@ export default function DepartmentsPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search departments by name or code…"
-        emptyTitle="No departments yet"
-        emptyMessage="Add a department such as Sales, Accounts or HRM."
+        emptyTitle="No departments found"
         rowLabel={(row) => row.name}
         defaultSort="name"
         defaultOrder="asc"

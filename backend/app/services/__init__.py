@@ -1,1 +1,1 @@
-"""Service layer for Sunset ERP (approval engine, numbering is in core)."""
+"""Service layer for Sunset CRM (approval engine, numbering is in core)."""

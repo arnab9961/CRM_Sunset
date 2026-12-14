@@ -11,7 +11,7 @@ export function EmptyState({
   className,
 }: {
   title: string;
-  message: string;
+  message?: string;
   action?: ReactNode;
   icon?: ReactNode;
   className?: string;
@@ -22,7 +22,7 @@ export function EmptyState({
         {icon ?? <Inbox className="h-7 w-7" />}
       </span>
       <h3 className="mt-4 text-card font-semibold text-ink">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-muted">{message}</p>
+      {message && <p className="mt-1 max-w-md text-sm text-muted">{message}</p>}
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );

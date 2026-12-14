@@ -169,7 +169,7 @@ export function HorizontalBarChart({
   title,
   subtitle,
   formatValue = (value: number) => value.toLocaleString("en-IN"),
-  emptyText = "Nothing to show for this range yet.",
+  emptyText = "No data.",
   className,
 }: {
   data: { label: string; value: number; note?: string }[];

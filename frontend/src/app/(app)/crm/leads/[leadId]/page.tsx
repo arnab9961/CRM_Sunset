@@ -199,7 +199,7 @@ export default function LeadDetailPage() {
     return (
       <EmptyState
         title="Lead not available"
-        message={error ?? "This lead may have been deleted, or you do not have access to it."}
+        message={error ?? "Lead not found."}
         action={
           <Link href="/crm/leads">
             <Button variant="secondary">Back to leads</Button>
@@ -263,7 +263,6 @@ export default function LeadDetailPage() {
         <Card>
           <CardHeader
             title="Lead summary"
-            description="Contact, ownership and pipeline at a glance."
             action={
               canEdit && lead.status === "active" ? (
                 <Button size="sm" variant="secondary" onClick={() => setDialog("stage")}>
@@ -407,9 +406,9 @@ export default function LeadDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Stage journey" description="Every stage change is kept, including automatic changes from follow-ups." />
+          <CardHeader title="Stage journey" />
           {lead.stage_journey.length === 0 ? (
-            <EmptyState title="No stage history" message="Stage changes will appear here." />
+            <EmptyState title="No stage history" />
           ) : (
             <ol className="space-y-0 p-4">
               {lead.stage_journey.map((item, index) => (
@@ -448,7 +447,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Follow-up history"
-              description="Communication status, comments and the next planned activity."
               action={
                 canEdit ? (
                   lead.status === "active" ? (
@@ -462,7 +460,7 @@ export default function LeadDetailPage() {
               }
             />
             {lead.activities.length === 0 ? (
-              <EmptyState title="No follow-ups yet" message="Record the first conversation to start the timeline." />
+              <EmptyState title="No follow-ups yet" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.activities.map((activity) => (
@@ -505,7 +503,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Visits"
-              description="Scheduled and completed site visits for this lead."
               action={
                 canEdit ? (
                   <Button size="sm" onClick={() => setDialog("visit")} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
@@ -515,7 +512,7 @@ export default function LeadDetailPage() {
               }
             />
             {lead.visits.length === 0 ? (
-              <EmptyState title="No visits scheduled" message="Schedule a site visit to plan the next meeting." />
+              <EmptyState title="No visits scheduled" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.visits.map((visit) => (
@@ -553,7 +550,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Attachments"
-              description="NID, booking forms and other files linked to this lead."
               action={
                 canEdit ? (
                   <Button size="sm" variant="secondary" leftIcon={<Upload className="h-4 w-4" aria-hidden="true" />} onClick={() => fileRef.current?.click()}>
@@ -568,7 +564,7 @@ export default function LeadDetailPage() {
                 <div className="skeleton h-8 w-full" />
               </div>
             ) : attachments.length === 0 ? (
-              <EmptyState title="No files yet" message="Upload an image, PDF, Word or Excel file." />
+              <EmptyState title="No files yet" />
             ) : (
               <ul className="divide-y divide-border">
                 {attachments.map((item) => (
@@ -596,7 +592,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Requirements"
-              description="What the lead is looking for. Each change is added as a new entry, so earlier requirements stay in the history."
               action={
                 canEdit ? (
                   <Button size="sm" onClick={() => setDialog("requirement")} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
@@ -606,7 +601,7 @@ export default function LeadDetailPage() {
               }
             />
             {lead.requirements.length === 0 ? (
-              <EmptyState title="No requirements recorded" message="Add the budget, size and preferred area." />
+              <EmptyState title="No requirements recorded" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.requirements.map((item, index) => (
@@ -636,7 +631,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="SMS"
-              description="The SMS gateway is not connected yet. Messages are queued with status disabled and are never sent."
               action={
                 <Link href="/crm/sms">
                   <Button size="sm" variant="secondary">Open SMS queue</Button>
@@ -644,7 +638,7 @@ export default function LeadDetailPage() {
               }
             />
             {smsMessages.length === 0 ? (
-              <EmptyState title="No SMS queued" message="Open the SMS queue to prepare a message for this lead." />
+              <EmptyState title="No SMS queued" />
             ) : (
               <ul className="divide-y divide-border">
                 {smsMessages.map((item) => (
@@ -664,9 +658,9 @@ export default function LeadDetailPage() {
 
         {tab === "email" && (
           <Card>
-            <CardHeader title="Email" description="Email is not connected yet. This tab keeps the lead timeline ready for the mail integration." />
+            <CardHeader title="Email" />
             {emailMessages.length === 0 ? (
-              <EmptyState title="Email is not connected yet" message="Once a mail provider is connected, sent and received messages will appear here." />
+              <EmptyState title="Not connected yet" />
             ) : (
               <ul className="divide-y divide-border">
                 {emailMessages.map((item) => (
@@ -682,9 +676,9 @@ export default function LeadDetailPage() {
 
         {tab === "call-log" && (
           <Card>
-            <CardHeader title="Call log" description="Calls recorded from follow-ups and manual entries." />
+            <CardHeader title="Call log" />
             {lead.call_logs.length === 0 ? (
-              <EmptyState title="No calls logged" message="Record a phone call from the follow-up form." />
+              <EmptyState title="No calls logged" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.call_logs.map((call) => (
@@ -706,7 +700,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Notes"
-              description="Internal notes visible to people who can see this lead."
               action={
                 canEdit ? (
                   <Button size="sm" onClick={() => setDialog("note")} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
@@ -716,7 +709,7 @@ export default function LeadDetailPage() {
               }
             />
             {lead.notes.length === 0 ? (
-              <EmptyState title="No notes yet" message="Add a note for the next person who calls this lead." />
+              <EmptyState title="No notes yet" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.notes.map((note) => (
@@ -734,7 +727,6 @@ export default function LeadDetailPage() {
           <Card>
             <CardHeader
               title="Deal negotiation"
-              description="Each round is sent to the Deal Negotiation approval steps. Rounds are numbered automatically. See all rounds on the Negotiations screen."
               action={
                 canEdit ? (
                   <Button size="sm" onClick={() => setDialog("negotiation")} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
@@ -744,7 +736,7 @@ export default function LeadDetailPage() {
               }
             />
             {lead.negotiations.length === 0 ? (
-              <EmptyState title="No negotiation rounds" message="Record the client offer and your counter offer." />
+              <EmptyState title="No negotiation rounds" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.negotiations.map((item) => (
@@ -773,9 +765,9 @@ export default function LeadDetailPage() {
 
         {tab === "history" && (
           <Card>
-            <CardHeader title="Assignment history" description="Every assignment, transfer, shuffle and import that touched this lead." />
+            <CardHeader title="Assignment history" />
             {lead.assignments.length === 0 ? (
-              <EmptyState title="No assignment changes" message="Assignment history will appear here." />
+              <EmptyState title="No assignment changes" />
             ) : (
               <ul className="divide-y divide-border">
                 {lead.assignments.map((item) => (
@@ -881,7 +873,7 @@ export default function LeadDetailPage() {
       <ConfirmDialog
         open={deleteOpen}
         title="Delete this lead?"
-        message="The lead is soft-deleted and disappears from the working list. Audit history is kept."
+        message="This lead will be removed from the list."
         confirmLabel="Delete lead"
         loading={deleting}
         onClose={() => setDeleteOpen(false)}
@@ -1157,7 +1149,6 @@ function LeadDialogs({
           <Select label="Interested project" value={projectId} onChange={(event) => setProjectId(event.target.value)} options={toOptions(lookups.projects, "No specific project")} />
           <Input label="Pricing notes" className="sm:col-span-2" value={pricingNotes} onChange={(event) => setPricingNotes(event.target.value)} placeholder="Budget flexibility, payment plan…" />
           <Textarea label="Description" className="sm:col-span-2" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
-          <p className="text-xs text-muted sm:col-span-2">Property inventory arrives later. Record the requirement now so the report can use it.</p>
         </div>
       )}
 
@@ -1180,7 +1171,6 @@ function LeadDialogs({
           <Input label="Counter offer" type="number" min={0} value={counterOffer} onChange={(event) => setCounterOffer(event.target.value)} />
           <Input label="Final price" type="number" min={0} value={finalPrice} onChange={(event) => setFinalPrice(event.target.value)} />
           <Textarea label="Note" className="sm:col-span-2" rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
-          <p className="text-xs text-muted sm:col-span-2">This round is submitted to the deal negotiation approval workflow.</p>
         </div>
       )}
 
@@ -1188,14 +1178,12 @@ function LeadDialogs({
         <div className="space-y-3">
           <Select label="New stage" value={stageId} onChange={(event) => setStageId(event.target.value)} options={toOptions(lookups["lead-stages"], "Choose a stage")} />
           <Input label="Note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Optional reason for the change" />
-          <p className="text-sm text-muted">Stage changes are written to the journey with your name.</p>
         </div>
       )}
 
       {dialog === "junk" && (
         <div className="space-y-3">
           <Textarea label="Reason" rows={3} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why is this lead junk?" autoFocus />
-          <p className="text-sm text-muted">You can restore it later from the Junk Leads screen.</p>
         </div>
       )}
 
@@ -1206,7 +1194,7 @@ function LeadDialogs({
           <Textarea label="Address" rows={2} value={convertAddress} onChange={(event) => setConvertAddress(event.target.value)} />
           {allowDuplicate && (
             <p className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning">
-              A customer with this mobile number already exists. Tick below to confirm you still want to convert.
+              A customer with this mobile number already exists.
             </p>
           )}
           <Checkbox
@@ -1214,16 +1202,14 @@ function LeadDialogs({
             checked={allowDuplicate}
             onChange={() => setAllowDuplicate((current) => !current)}
           />
-          <p className="text-xs text-muted">The new customer stays linked to this lead and its full history.</p>
         </div>
       )}
 
       {dialog === "sold" && (
         <div className="space-y-3">
           <DateInput label="Sold date" required max={currentDateInputValue()} value={soldDate} onChange={(event) => setSoldDate(event.target.value)} />
-          <Input label="Final amount (BDT)" required type="number" inputMode="decimal" min={0} value={soldAmount} onChange={(event) => setSoldAmount(event.target.value)} placeholder="BDT" autoFocus helper="The agreed final sale amount." />
+          <Input label="Final amount (BDT)" required type="number" inputMode="decimal" min={0} value={soldAmount} onChange={(event) => setSoldAmount(event.target.value)} placeholder="BDT" autoFocus />
           <Input label="Note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Booking details, payment plan…" />
-          <p className="text-sm text-muted">Marking as sold also moves the lead to the Sold stage. Only people with the Mark as Sold permission can do this.</p>
         </div>
       )}
     </FormModal>

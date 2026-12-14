@@ -16,7 +16,6 @@ const fields: ResourceField[] = [
     label: "Department",
     type: "select",
     optionsFrom: { endpoint: "/departments", labelKey: "name", emptyLabel: "No department" },
-    helper: "Optional. Designations can belong to one department.",
   },
   { name: "is_active", label: "Active designation", type: "checkbox", defaultValue: true },
 ];
@@ -49,7 +48,6 @@ export default function DesignationsPage() {
     <PermissionGate group="settings">
       <ResourcePage<Designation>
         title="Designations"
-        description="Job titles used when employee records are created."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Designations" }]}
         endpoint="designations"
         permissionGroup="settings"
@@ -57,8 +55,7 @@ export default function DesignationsPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search designations by name or code…"
-        emptyTitle="No designations yet"
-        emptyMessage="Add job titles such as Sales Executive, Accountant or Site Engineer."
+        emptyTitle="No designations found"
         rowLabel={(row) => row.name}
         defaultSort="name"
         defaultOrder="asc"

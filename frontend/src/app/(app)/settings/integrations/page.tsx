@@ -3,7 +3,6 @@
 import {
   Check,
   Facebook,
-  Info,
   KeyRound,
   Mail,
   MessageSquare,
@@ -48,34 +47,34 @@ const PROVIDERS: ProviderConfig[] = [
   {
     provider: "sms",
     name: "SMS gateway",
-    description: "Used later for booking, payment and reminder messages.",
+    description: "Booking and reminder messages.",
     icon: MessageSquare,
     fields: [
-      { key: "api_key", label: "API key", helper: "Provided by your SMS gateway." },
-      { key: "sender_id", label: "Sender ID", helper: "The masked name customers see." },
+      { key: "api_key", label: "API key", helper: "From your SMS gateway." },
+      { key: "sender_id", label: "Sender ID", helper: "Sender name." },
     ],
   },
   {
     provider: "facebook",
     name: "Facebook Lead Ads",
-    description: "Used later to pull new leads from Facebook forms.",
+    description: "Lead sync from forms.",
     icon: Facebook,
     fields: [
-      { key: "app_id", label: "App ID", helper: "From your Meta app settings." },
-      { key: "app_secret", label: "App secret", helper: "Kept encrypted on the server." },
-      { key: "page_access_token", label: "Page access token", helper: "Token for the company page." },
+      { key: "app_id", label: "App ID", helper: "From Meta app settings." },
+      { key: "app_secret", label: "App secret", helper: "From Meta app settings." },
+      { key: "page_access_token", label: "Page access token", helper: "Company page token." },
     ],
   },
   {
     provider: "email",
     name: "Email (SMTP)",
-    description: "Used later for password reset and document emails.",
+    description: "Password reset and documents.",
     icon: Mail,
     fields: [
-      { key: "smtp_host", label: "SMTP host", helper: "For example smtp.example.com." },
-      { key: "smtp_user", label: "SMTP username", helper: "Usually the sending email address." },
-      { key: "smtp_password", label: "SMTP password", helper: "Kept encrypted on the server." },
-      { key: "from_email", label: "From email", helper: "The address shown to recipients." },
+      { key: "smtp_host", label: "SMTP host", helper: "e.g. smtp.example.com" },
+      { key: "smtp_user", label: "SMTP username", helper: "Sending address." },
+      { key: "smtp_password", label: "SMTP password", helper: "Mail account password." },
+      { key: "from_email", label: "From email", helper: "Shown to recipients." },
     ],
   },
 ];
@@ -137,7 +136,7 @@ function IntegrationsContent() {
     if (!editing) return;
     setFormError(null);
     if (!value.trim()) {
-      setFormError("Enter a value to save. Existing values are never shown again.");
+      setFormError("Enter a value to save.");
       return;
     }
     setSaving(true);
@@ -146,7 +145,7 @@ function IntegrationsContent() {
         `/integrations/${editing.provider}/${editing.field.key}`,
         { value: value.trim(), is_active: isActive },
       );
-      success("Credential saved", "The value is encrypted. Only a masked hint is shown from now on.");
+      success("Credential saved");
       setEditing(null);
       setValue("");
       setReloadKey((current) => current + 1);
@@ -162,7 +161,7 @@ function IntegrationsContent() {
     setRemoving(true);
     try {
       await api.delete(`/integrations/${removeTarget.provider}/${removeTarget.field.key}`);
-      success("Credential removed", "The stored value has been deleted.");
+      success("Credential removed");
       setRemoveTarget(null);
       setReloadKey((current) => current + 1);
     } catch (caught) {
@@ -176,7 +175,6 @@ function IntegrationsContent() {
     <>
       <PageHeader
         title="Integrations"
-        description="SMS, Facebook and email connections. Values are encrypted and shown only as masked hints."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Integrations" }]}
         actions={
           <Button variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={() => setReloadKey((current) => current + 1)}>
@@ -185,19 +183,10 @@ function IntegrationsContent() {
         }
       />
 
-      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <p>
-          <span className="font-semibold">Nothing is connected yet.</span> You can save
-          credentials now, but live SMS, Facebook lead sync and email delivery are out of
-          scope for this phase. Stored values are never returned to the browser.
-        </p>
-      </div>
-
       {loadError ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3">
-            <p className="text-sm font-semibold text-danger">We could not load integrations.</p>
+            <p className="text-sm font-semibold text-danger">Could not load integrations.</p>
             <p className="text-sm text-muted">{loadError}</p>
             <Button variant="secondary" size="sm" onClick={() => setReloadKey((current) => current + 1)}>
               Try again
@@ -235,7 +224,7 @@ function IntegrationsContent() {
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span>
-                      {savedCount} of {provider.fields.length} keys saved securely
+                      {savedCount} of {provider.fields.length} keys saved
                     </span>
                   </div>
 
@@ -305,11 +294,6 @@ function IntegrationsContent() {
                     })}
                   </ul>
 
-                  {!canEdit && (
-                    <p className="mt-3 rounded bg-neutralsoft px-2.5 py-1.5 text-xs text-muted">
-                      You can view this page but cannot change credentials.
-                    </p>
-                  )}
                 </CardBody>
               </Card>
             );
@@ -324,7 +308,6 @@ function IntegrationsContent() {
             ? `${credentialMap.has(`${editing.provider}:${editing.field.key}`) ? "Replace" : "Connect"} ${editing.field.label}`
             : "Connect credential"
         }
-        description="The value is encrypted before it is stored. You will only see a masked hint afterwards."
         onClose={() => setEditing(null)}
         size="sm"
         busy={saving}
@@ -355,7 +338,6 @@ function IntegrationsContent() {
           />
           <Checkbox
             label="Active credential"
-            helper="Inactive credentials are kept but should not be used by a connection."
             checked={isActive}
             onChange={(event) => setIsActive(event.target.checked)}
           />
@@ -367,7 +349,7 @@ function IntegrationsContent() {
         title="Remove credential?"
         message={
           removeTarget
-            ? `This permanently deletes the saved ${removeTarget.field.label.toLowerCase()} for ${removeTarget.provider}. You cannot undo this.`
+            ? `Delete the saved ${removeTarget.field.label.toLowerCase()} for ${removeTarget.provider}? This cannot be undone.`
             : ""
         }
         confirmLabel="Remove"

@@ -10,14 +10,14 @@ import { useLookup } from "@/lib/use-lookup";
 
 const fields: ResourceField[] = [
   { name: "name", label: "Full name", type: "text", required: true, placeholder: "User full name", section: "Account" },
-  { name: "email", label: "Email address", type: "email", required: true, placeholder: "user@company.com", helper: "This email is used to sign in.", section: "Account" },
+  { name: "email", label: "Email address", type: "email", required: true, placeholder: "user@company.com", section: "Account" },
   {
     name: "password",
     label: "Password",
     type: "password",
     omitIfBlank: true,
     placeholder: "At least 8 characters",
-    helper: "Required for a new user. Leave blank when editing to keep the current password.",
+    helper: "Minimum 8 characters.",
     section: "Account",
   },
   {
@@ -38,7 +38,6 @@ const fields: ResourceField[] = [
     type: "select",
     required: true,
     optionsFrom: { endpoint: "/roles", labelKey: "name", emptyLabel: "Choose a role" },
-    helper: "The role decides which modules and actions are allowed.",
     section: "Access",
   },
   {
@@ -53,7 +52,6 @@ const fields: ResourceField[] = [
     label: "Linked employee",
     type: "select",
     optionsFrom: { endpoint: "/employees", labelKey: "full_name", emptyLabel: "No linked employee" },
-    helper: "Optional. One active login is allowed per employee.",
     section: "Access",
   },
 ];
@@ -99,7 +97,6 @@ export default function UsersPage() {
     <PermissionGate group="user_management">
       <ResourcePage<User>
         title="Users"
-        description="Login accounts for your team. Each user gets a role, and can be linked to an employee record."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Users" }]}
         endpoint="users"
         permissionGroup="user_management"
@@ -107,8 +104,7 @@ export default function UsersPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search users by name or email…"
-        emptyTitle="No users yet"
-        emptyMessage="Add a login account and choose the role that matches the person's work."
+        emptyTitle="No users found"
         rowLabel={(row) => row.name}
         defaultSort="created_at"
         defaultOrder="desc"

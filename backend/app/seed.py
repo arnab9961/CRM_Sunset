@@ -16,11 +16,17 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.models import (
+    ApprovalRequest,
     ApprovalWorkflow,
     CrmArea,
     CrmCampaign,
     CrmCommunicationStatus,
+    CrmDealNegotiation,
+    CrmFbLead,
+    CrmLead,
+    CrmLeadActivity,
     CrmLeadCategory,
+    CrmLeadRequirement,
     CrmLeadSource,
     CrmLeadStage,
     CrmOffer,
@@ -52,13 +58,8 @@ PERMISSION_GROUPS = [
     ("crm_sold", "CRM Mark as Sold", "crm", 32),
     ("crm_import", "CRM Import", "crm", 34),
     ("crm_facebook", "CRM Facebook Inbox", "crm", 36),
-    ("project", "Project", "project", 40),
-    ("inventory", "Inventory", "inventory", 50),
-    ("requisition", "Requisition", "requisition", 60),
-    ("accounts", "Accounts", "accounts", 70),
-    ("billing", "Billing", "billing", 80),
-    ("hrm", "HRM", "hrm", 90),
-    ("reports", "Reports", "reports", 100),
+    ("accounts", "Financial Years", "settings", 70),
+    ("hrm", "Employees", "settings", 90),
     ("settings", "Settings", "settings", 110),
     ("user_management", "User Management", "settings", 120),
     ("roles_permissions", "Roles & Permissions", "settings", 130),
@@ -70,35 +71,23 @@ PERMISSION_GROUPS = [
 
 ROLES = [
     ("Super Admin", "super_admin", "Full access to every module and setting."),
-    ("Admin", "admin", "Day-to-day administration, all modules except protected system changes."),
+    ("Admin", "admin", "Day-to-day administration."),
     ("CRM Admin", "crm_admin", "Manages CRM configuration, leads and CRM reports."),
     ("CRM User", "crm_user", "Works on assigned leads and follow-ups."),
     ("Sales Executive", "sales_executive", "Works on assigned leads and visits."),
-    ("Accounts", "accounts", "Accounts and billing operations."),
-    ("HRM", "hrm", "Employee, leave and payroll administration."),
-    ("Inventory", "inventory", "Inventory and requisition operations."),
-    ("Project", "project", "Project setup and project records."),
-    ("Viewer", "viewer", "Read-only access for auditors and management."),
     ("Team Leader", "team_leader", "Leads a CRM sales team and sees the team's leads."),
     ("Customer Representative", "customer_representative", "Handles assigned customer representation leads."),
 ]
 
 MODULES = [
-    ("dashboard", "Dashboard", "Company overview for every user.", True, 10),
+    ("dashboard", "Dashboard", "CRM overview.", True, 10),
     ("crm", "CRM", "Leads, follow-ups, visits and customers.", True, 20),
-    ("project", "Project", "Projects, BOQ, progress and documents.", False, 30),
-    ("inventory", "Inventory", "Items, stock, purchase and property units.", False, 40),
-    ("requisition", "Requisition", "Material, service and fund approvals.", False, 50),
-    ("accounts", "Accounts", "Chart of accounts, vouchers and ledgers.", False, 60),
-    ("billing", "Billing", "Bookings, bills, collection and dues.", False, 70),
-    ("hrm", "HRM", "Employees, leave and salary.", False, 80),
-    ("reports", "Reports", "Cross-module reports and exports.", False, 90),
 ]
 
 SETTINGS = [
-    ("company_name", "Sunset ERP", "general", "Company display name"),
+    ("company_name", "Sunset CRM", "general", "Company display name"),
     ("company_short_name", "Sunset", "general", "Short brand name"),
-    ("company_address", "Demo address, Dhaka, Bangladesh", "general", "Company address"),
+    ("company_address", "Dhaka, Bangladesh", "general", "Company address"),
     ("company_phone", "01XXXXXXXXX", "general", "Company phone"),
     ("company_email", "info@example.com", "general", "Company email"),
     ("currency", "BDT", "general", "Currency code"),
@@ -115,14 +104,6 @@ SETTINGS = [
 SEQUENCES = [
     ("lead", "L", 6, "yearly", "CRM lead code"),
     ("customer", "CUS-", 6, "yearly", "CRM customer code"),
-    ("requisition", "REQ-", 6, "yearly", "Requisition number"),
-    ("purchase", "PO-", 6, "yearly", "Purchase order number"),
-    ("voucher", "VCH-", 6, "yearly", "Voucher number"),
-    ("invoice", "INV-", 6, "yearly", "Invoice number"),
-    ("receipt", "RCP-", 6, "yearly", "Money receipt number"),
-    ("work_order", "WO-", 6, "yearly", "Work order number"),
-    ("booking", "BKG-", 6, "yearly", "Booking number"),
-    ("salary", "SAL-", 6, "monthly", "Salary sheet number"),
 ]
 
 SMS_TEMPLATES = [
@@ -137,18 +118,9 @@ SMS_TEMPLATES = [
     ("Visit Invitation", "visit_invitation", "Dear {customer_name}, you are invited to visit {project_name} on {date}. Please call us to confirm. {company_name}."),
 ]
 
-PRINT_TEMPLATES = [
-    ("Money Receipt", "receipt", "Small print template for collection receipts."),
-    ("Sales Invoice", "invoice", "Standard invoice header, terms and signature block."),
-    ("Purchase Order", "purchase_order", "Purchase order print template."),
-    ("Payment Voucher", "voucher", "Payment and journal voucher print template."),
-    ("Salary Slip", "salary_slip", "Monthly salary slip print template."),
-]
+PRINT_TEMPLATES: list[tuple[str, str, str]] = []
 
 WORKFLOWS = [
-    ("Material Requisition", "requisition", "Approval layers for material requisitions."),
-    ("Purchase Order", "purchase", "Approval layers for purchase orders."),
-    ("Payment Voucher", "voucher", "Approval layers for payment vouchers."),
     ("Deal Negotiation", "deal_negotiation", "Approval layers for negotiated deals."),
 ]
 
@@ -167,72 +139,31 @@ MATRIX = {
         "crm_sold": ALL,
         "crm_import": ALL,
         "crm_facebook": ALL,
-        "reports": ALL,
         "settings": VIEW,
         "user_management": VIEW,
         "approvals": EDIT,
-        "project": VIEW,
-        "inventory": VIEW,
-        "billing": VIEW,
     },
     "crm_user": {
         "crm": EDIT,
         "crm_config": VIEW,
         "crm_reports": VIEW,
-        "reports": VIEW,
-        "project": VIEW,
-        "inventory": VIEW,
     },
     "sales_executive": {
         "crm": EDIT,
         "crm_config": VIEW,
         "crm_reports": VIEW,
-        "reports": VIEW,
-        "project": VIEW,
-        "inventory": VIEW,
     },
-    "accounts": {
-        "accounts": ALL,
-        "billing": ALL,
-        "reports": VIEW,
-        "requisition": VIEW,
-        "approvals": EDIT,
-    },
-    "hrm": {
-        "hrm": ALL,
-        "reports": VIEW,
-        "approvals": EDIT,
-    },
-    "inventory": {
-        "inventory": ALL,
-        "requisition": ALL,
-        "reports": VIEW,
-        "approvals": EDIT,
-    },
-    "project": {
-        "project": ALL,
-        "reports": VIEW,
-        "inventory": VIEW,
-        "requisition": VIEW,
-    },
-    "viewer": {code: VIEW for code, *_ in PERMISSION_GROUPS},
     "team_leader": {
         "crm": EDIT,
         "crm_config": VIEW,
         "crm_reports": VIEW,
         "crm_sold": EDIT,
         "crm_import": EDIT,
-        "reports": VIEW,
-        "project": VIEW,
-        "inventory": VIEW,
     },
     "customer_representative": {
         "crm": EDIT,
         "crm_config": VIEW,
         "crm_reports": VIEW,
-        "reports": VIEW,
-        "project": VIEW,
-        "inventory": VIEW,
     },
 }
 
@@ -340,8 +271,12 @@ CRM_MASTERS = [
     ),
 ]
 
-CRM_PROJECTS = ["Sunset Project One", "Sunset Green Valley", "Sunset Lake View"]
-CRM_CAMPAIGNS = ["Facebook Lead Form", "Eid Campaign", "Winter Campaign"]
+# Projects are the company's real projects: they are added in CRM Settings, never seeded.
+CRM_PROJECTS: list[str] = []
+CRM_CAMPAIGNS = ["Facebook Lead Form"]
+# Sample rows that earlier seeds created. They are removed when nothing uses them.
+OLD_SAMPLE_PROJECTS = ["Sunset Project One", "Sunset Green Valley", "Sunset Lake View"]
+OLD_SAMPLE_CAMPAIGNS = ["Eid Campaign", "Winter Campaign"]
 CRM_PRICE_RANGES = [
     ("Below 50 Lakh", 0, 5_000_000),
     ("50-80 Lakh", 5_000_000, 8_000_000),
@@ -365,6 +300,64 @@ def _get_or_create(db: Session, model, defaults: dict, **filters):
         db.add(row)
         db.flush()
     return row
+
+
+def _remove_unused_samples(session: Session) -> None:
+    """Delete the sample projects/campaigns from earlier seeds if no record refers to them."""
+    project_refs = [
+        (CrmLead, "project_id"),
+        (CrmLeadRequirement, "project_id"),
+        (CrmDealNegotiation, "project_id"),
+        (CrmFbLead, "project_id"),
+        (CrmLeadActivity, "property_project_id"),
+    ]
+    campaign_refs = [(CrmLead, "campaign_id"), (CrmFbLead, "campaign_id")]
+    for model, names, refs in (
+        (CrmProjectLookup, OLD_SAMPLE_PROJECTS, project_refs),
+        (CrmCampaign, OLD_SAMPLE_CAMPAIGNS, campaign_refs),
+    ):
+        for row in session.scalars(select(model).where(model.name.in_(names))).all():
+            used = any(
+                session.scalar(select(ref_model.id).where(getattr(ref_model, column) == row.id).limit(1))
+                for ref_model, column in refs
+            )
+            if not used:
+                session.delete(row)
+    session.flush()
+
+
+REMOVED_ROLES = ["accounts", "hrm", "inventory", "project", "viewer"]
+REMOVED_GROUPS = ["project", "inventory", "requisition", "billing", "reports"]
+REMOVED_MODULES = ["project", "inventory", "requisition", "accounts", "billing", "hrm", "reports"]
+REMOVED_SEQUENCES = ["requisition", "purchase", "voucher", "invoice", "receipt", "work_order", "booking", "salary"]
+REMOVED_PRINT_TEMPLATES = ["receipt", "invoice", "purchase_order", "voucher", "salary_slip"]
+REMOVED_WORKFLOWS = ["requisition", "purchase", "voucher"]
+
+
+def _remove_non_crm_setup(session: Session) -> None:
+    """Remove non-CRM setup rows that earlier seeds created. Anything in use is kept."""
+    for row in session.scalars(select(Role).where(Role.slug.in_(REMOVED_ROLES))).all():
+        if session.scalar(select(User.id).where(User.role_id == row.id).limit(1)) is None:
+            session.delete(row)
+    for row in session.scalars(select(PermissionGroup).where(PermissionGroup.code.in_(REMOVED_GROUPS))).all():
+        for permission in session.scalars(select(RolePermission).where(RolePermission.permission_group_id == row.id)).all():
+            session.delete(permission)
+        session.delete(row)
+    for code, name, module in (("accounts", "Financial Years", "settings"), ("hrm", "Employees", "settings")):
+        group = session.scalar(select(PermissionGroup).where(PermissionGroup.code == code))
+        if group is not None:
+            group.name, group.module = name, module
+    for row in session.scalars(select(Module).where(Module.code.in_(REMOVED_MODULES))).all():
+        session.delete(row)
+    for row in session.scalars(select(DocumentSequence).where(DocumentSequence.key.in_(REMOVED_SEQUENCES))).all():
+        if row.next_number <= 1:
+            session.delete(row)
+    for row in session.scalars(select(PrintTemplate).where(PrintTemplate.document_type.in_(REMOVED_PRINT_TEMPLATES))).all():
+        session.delete(row)
+    for row in session.scalars(select(ApprovalWorkflow).where(ApprovalWorkflow.document_type.in_(REMOVED_WORKFLOWS))).all():
+        if session.scalar(select(ApprovalRequest.id).where(ApprovalRequest.workflow_id == row.id).limit(1)) is None:
+            session.delete(row)
+    session.flush()
 
 
 def seed(db: Session | None = None) -> dict:
@@ -430,6 +423,13 @@ def seed(db: Session | None = None) -> dict:
                 {"value": value, "group_name": group_name, "description": description},
                 key=key,
             )
+        # Replace the old placeholder address left by earlier seeds; real values are never touched.
+        old_address = session.scalar(select(Setting).where(Setting.key == "company_address"))
+        if old_address is not None and old_address.value == "Demo address, Dhaka, Bangladesh":
+            old_address.value = "Dhaka, Bangladesh"
+        old_name = session.scalar(select(Setting).where(Setting.key == "company_name"))
+        if old_name is not None and old_name.value == "Sunset ERP":
+            old_name.value = "Sunset CRM"
 
         for key, prefix, padding, reset_period, description in SEQUENCES:
             _get_or_create(
@@ -470,7 +470,7 @@ def seed(db: Session | None = None) -> dict:
                 {
                     "document_type": document_type,
                     "header": "{company_name}",
-                    "footer": "Generated by Sunset ERP",
+                    "footer": "Generated by Sunset CRM",
                     "terms": "This is a system-generated document.",
                     "signature": "Authorised Signature",
                     "is_default": True,
@@ -531,6 +531,9 @@ def seed(db: Session | None = None) -> dict:
         for index, name in enumerate(CRM_CAMPAIGNS, start=1):
             _get_or_create(session, CrmCampaign, {"sort_order": index * 10, "is_active": True}, name=name)
 
+        _remove_unused_samples(session)
+        _remove_non_crm_setup(session)
+
         for index, (name, minimum, maximum) in enumerate(CRM_PRICE_RANGES, start=1):
             _get_or_create(
                 session,
@@ -573,7 +576,7 @@ def seed(db: Session | None = None) -> dict:
                 session.add(
                     Notification(
                         user_id=admin.id,
-                        title="Welcome to Sunset ERP",
+                        title="Welcome to Sunset CRM",
                         message="Your foundation is ready. Start with Settings to add branches, employees and users.",
                         notification_type="info",
                     )

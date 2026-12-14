@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Info, Loader2, RefreshCw, Save, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Info, Loader2, RefreshCw, Save } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -99,7 +99,7 @@ export function RolePermissionsView({ roleId }: { roleId: string }) {
       setMatrix(updated);
       setRows(updated.permissions);
       setInitialRows(updated.permissions);
-      success("Permissions saved", "The new access rules apply to this role immediately.");
+      success("Permissions saved");
     } catch (caught) {
       toastError("Could not save permissions", caught instanceof ApiError ? caught.message : "Please try again.");
     } finally {
@@ -113,7 +113,6 @@ export function RolePermissionsView({ roleId }: { roleId: string }) {
     <>
       <PageHeader
         title={title}
-        description="Choose what this role can do in each module. View All means the person can see every record, not only their own."
         badge={
           role?.is_system ? <StatusBadge tone="info">Built-in role</StatusBadge> : undefined
         }
@@ -155,24 +154,14 @@ export function RolePermissionsView({ roleId }: { roleId: string }) {
       {isSuperAdmin && (
         <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-info/25 bg-info-soft px-4 py-3 text-sm text-info">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>
-            <span className="font-semibold">Super Admin always has full access.</span>{" "}
-            This matrix is shown for reference and cannot be restricted.
-          </p>
-        </div>
-      )}
-
-      {!canEdit && !isSuperAdmin && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>You can view this matrix but you do not have permission to change it.</p>
+          <p>Super Admin has full access.</p>
         </div>
       )}
 
       {loadError ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3">
-            <p className="text-sm font-semibold text-danger">We could not load this permission matrix.</p>
+            <p className="text-sm font-semibold text-danger">Could not load permissions.</p>
             <p className="text-sm text-muted">{loadError}</p>
             <Button variant="secondary" size="sm" onClick={() => setReloadKey((current) => current + 1)}>
               Try again
@@ -197,7 +186,6 @@ export function RolePermissionsView({ roleId }: { roleId: string }) {
         <Card className="overflow-hidden">
           <CardHeader
             title="Permission matrix"
-            description="Checked boxes allow the action. Unchecked boxes deny it."
             action={
               dirty ? (
                 <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning">
@@ -276,10 +264,6 @@ export function RolePermissionsView({ roleId }: { roleId: string }) {
             </table>
           </div>
           <div className="flex flex-col gap-2 border-t border-border bg-background/50 px-4 py-3 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-muted" aria-hidden="true" />
-              Edit and Delete automatically include View. Removing View clears the row.
-            </p>
             {saving && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

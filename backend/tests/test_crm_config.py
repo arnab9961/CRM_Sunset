@@ -485,32 +485,3 @@ def test_lead_export_neutralises_formulas(client):
     values = [cell.value for row in sheet.iter_rows() for cell in row if isinstance(cell.value, str)]
     assert not any(value.startswith("=") for value in values)
     assert any(value.startswith("'=HYPERLINK") for value in values)
-
-
-# --------------------------------------------------------------------------- #
-# Demo seed
-# --------------------------------------------------------------------------- #
-def test_demo_seed_requires_password_refuses_production_and_is_idempotent(db, monkeypatch):
-    from app import seed_demo
-    from app.core.config import settings
-
-    monkeypatch.delenv("DEMO_PASSWORD", raising=False)
-    with pytest.raises(SystemExit):
-        seed_demo.seed_demo(db)
-
-    monkeypatch.setattr(settings, "environment", "production")
-    with pytest.raises(SystemExit):
-        seed_demo.seed_demo(db, password="Demo-Password-1")
-    monkeypatch.setattr(settings, "environment", "test")
-
-    result = seed_demo.seed_demo(db, password="Demo-Password-1")
-    assert result["leads"] == 40 and result["negotiations"] == 2 and result["customers"] == 1
-    db.expire_all()
-    names = db.scalars(select(CrmLead.name)).all()
-    assert len(names) == 40 and all(name.startswith("DEMO ") for name in names)
-    assert db.scalar(select(func.count(CrmTeam.id)).where(CrmTeam.name == "DEMO Team Alpha")) == 1
-    assert db.scalar(select(func.count(CrmCampaign.id))) == 3  # no demo campaigns added
-
-    again = seed_demo.seed_demo(db, password="Demo-Password-1")
-    assert again.get("skipped") == 1
-    assert db.scalar(select(func.count(CrmLead.id))) == 40

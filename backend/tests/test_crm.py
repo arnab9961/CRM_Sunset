@@ -19,6 +19,12 @@ def _lookup(client, headers, entity):
 def _lookup_options(client, headers):
     response = client.get("/api/v1/crm/lookups", headers=headers)
     assert response.status_code == 200, response.text
+    if not response.json()["projects"]:
+        # Projects are not seeded; tests that need one get "Test Project".
+        admin = auth_headers(login(client))
+        created = client.post("/api/v1/crm/config/projects", headers=admin, json={"name": "Test Project"})
+        assert created.status_code in (200, 201), created.text
+        response = client.get("/api/v1/crm/lookups", headers=headers)
     return response.json()
 
 

@@ -81,7 +81,6 @@ function ReportsIndex() {
     <>
       <PageHeader
         title="CRM reports"
-        description="Pick a report. Every report respects the leads you are allowed to see, and can be filtered and exported to Excel or PDF."
       />
       {error && (
         <div role="alert" className="mb-4 rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
@@ -99,7 +98,7 @@ function ReportsIndex() {
         </div>
       ) : items.length === 0 && !error ? (
         <Card>
-          <EmptyState title="No reports available" message="Ask an administrator to give you access to CRM reports." />
+          <EmptyState title="No reports available" />
         </Card>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -119,7 +118,6 @@ function ReportsIndex() {
                       <span className="text-muted">{index + 1}. </span>
                       {item.title}
                     </span>
-                    <span className="mt-1 block text-sm text-muted">{item.description}</span>
                   </span>
                 </Link>
               </li>

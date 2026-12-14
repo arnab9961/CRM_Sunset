@@ -66,7 +66,7 @@ function JunkWorkspace() {
   async function restore(lead: CrmLead) {
     try {
       await api.post(`/crm/leads/${lead.id}/restore`, {});
-      toast.success(`${lead.name} restored to the active list.`);
+      toast.success(`${lead.name} restored.`);
       void load();
     } catch (caught) {
       toast.error(caught instanceof ApiError ? caught.message : "The lead could not be restored.");
@@ -152,7 +152,6 @@ function JunkWorkspace() {
     <>
       <PageHeader
         title="Junk leads"
-        description="Leads moved out of the active pipeline, with the reason, who moved them and when. Restoring returns the lead to the active list with its full history. Junk leads are hidden from normal lead lists, queues and visits."
       />
 
       <DataTable
@@ -176,15 +175,14 @@ function JunkWorkspace() {
           setPage(1);
         }}
         searchPlaceholder="Search junk leads…"
-        emptyTitle="Junk list is empty"
-        emptyMessage="Nothing here is a good sign. Leads you move to junk will appear here so you can restore them."
+        emptyTitle="No junk leads"
         minWidthClass="min-w-[820px]"
       />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Delete this junk lead?"
-        message={deleteTarget ? `${deleteTarget.name} will be soft-deleted. Audit history is kept.` : ""}
+        message={deleteTarget ? `Delete ${deleteTarget.name}?` : ""}
         confirmLabel="Delete lead"
         loading={deleting}
         onClose={() => setDeleteTarget(null)}

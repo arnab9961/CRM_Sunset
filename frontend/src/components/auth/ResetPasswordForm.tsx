@@ -59,7 +59,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <AuthCard
       title="Choose a new password"
-      description="Use at least 8 characters. The new password signs out other active sessions."
+      description="Use at least 8 characters."
       footer={
         <Link
           href="/login"
@@ -73,7 +73,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <div className="space-y-4">
           <div className="flex items-start gap-3 rounded-lg border border-success/30 bg-success-soft px-3 py-3 text-sm text-success">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-            <p>Your password has been updated. You can sign in with the new password now.</p>
+            <p>Password updated.</p>
           </div>
           <Link
             href="/login"
@@ -91,7 +91,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
           )}
           <PasswordInput
             label="New password"
-            helper="At least 8 characters."
             autoComplete="new-password"
             autoFocus
             value={password}

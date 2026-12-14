@@ -4,8 +4,8 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 
 export function AccessDenied({
-  title = "You do not have access to this page",
-  message = "Your role does not include this area. Ask an administrator to adjust your permissions if you need access.",
+  title = "Access denied",
+  message = "You don't have access to this page.",
 }: {
   title?: string;
   message?: string;

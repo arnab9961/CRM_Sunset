@@ -65,14 +65,8 @@ const columns: DataColumn<ImportJob>[] = [
 export default function ImportJobsPage() {
   return (
     <PermissionGate group="settings">
-      <div className="mb-4 rounded-xl border border-info/25 bg-info-soft px-4 py-3 text-sm text-info">
-        <span className="font-semibold">Import history only.</span> Excel processing
-        arrives with the CRM module. Jobs will appear here with row-level errors after
-        an import runs.
-      </div>
       <ResourcePage<ImportJob>
         title="Import Jobs"
-        description="History of Excel imports. The import engine itself arrives with later modules."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Import Jobs" }]}
         endpoint="import-jobs"
         permissionGroup="settings"
@@ -81,8 +75,7 @@ export default function ImportJobsPage() {
         fields={[]}
         filters={filters}
         searchPlaceholder="Search by file name or import type…"
-        emptyTitle="No import jobs yet"
-        emptyMessage="When Excel import is switched on, each upload will be listed here."
+        emptyTitle="No import jobs found"
         defaultSort="created_at"
         defaultOrder="desc"
         readOnly

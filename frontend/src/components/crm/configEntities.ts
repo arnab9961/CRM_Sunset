@@ -22,11 +22,9 @@ export interface ConfigEntity {
   /** Singular, used in buttons ("Add Lead source"). */
   itemLabel: string;
   summary: string;
-  description: string;
   fields: ResourceField[];
   columns: ConfigColumn[];
   emptyTitle: string;
-  emptyMessage: string;
   searchPlaceholder: string;
 }
 
@@ -44,8 +42,7 @@ const descriptionField: ResourceField = {
   type: "textarea",
   colSpan: 2,
   omitIfBlank: true,
-  helper: "Optional. A short note so other people know what this is for.",
-};
+  };
 
 const orderField: ResourceField = {
   name: "sort_order",
@@ -54,16 +51,14 @@ const orderField: ResourceField = {
   required: true,
   defaultValue: 0,
   min: 0,
-  helper: "Smaller numbers appear first in lists.",
-};
+  };
 
 const activeField: ResourceField = {
   name: "is_active",
   label: "Active",
   type: "checkbox",
   defaultValue: true,
-  helper: "Inactive items stay on old records but cannot be chosen for new ones.",
-};
+  };
 
 const simpleColumns: ConfigColumn[] = [
   { key: "name", header: "Name", sortable: true },
@@ -78,7 +73,6 @@ function simple(
   itemLabel: string,
   summary: string,
   namePlaceholder: string,
-  description = summary,
 ): ConfigEntity {
   return {
     slug,
@@ -86,11 +80,9 @@ function simple(
     title,
     itemLabel,
     summary,
-    description,
     fields: [nameField(`${itemLabel} name`, namePlaceholder), descriptionField, orderField, activeField],
     columns: simpleColumns,
-    emptyTitle: `No ${title.toLowerCase()} yet`,
-    emptyMessage: `Add your first ${itemLabel.toLowerCase()} so your team can pick it on leads.`,
+    emptyTitle: `No ${title.toLowerCase()} found`,
     searchPlaceholder: `Search ${title.toLowerCase()}…`,
   };
 }
@@ -101,9 +93,7 @@ export const configEntities: ConfigEntity[] = [
     group: "pipeline",
     title: "Lead Stages",
     itemLabel: "Lead stage",
-    summary: "The steps a lead moves through, with the chance of a sale at each step.",
-    description:
-      "Stages show where a lead is in your sales process. The probability is used to estimate expected sales. The funnel position decides the order in the Sales Funnel report.",
+    summary: "Pipeline steps and sale probability.",
     fields: [
       nameField("Stage name", "Token"),
       {
@@ -114,14 +104,14 @@ export const configEntities: ConfigEntity[] = [
         defaultValue: 0,
         min: 0,
         max: 100,
-        helper: "How likely a lead at this stage is to buy, from 0 to 100.",
+        helper: "0 to 100.",
       },
       {
         name: "funnel_order",
         label: "Funnel position",
         type: "number",
         min: 1,
-        helper: "Leave empty to keep this stage out of the funnel report. Each position can be used once.",
+        helper: "Leave empty to exclude from the funnel.",
       },
       orderField,
       { ...descriptionField },
@@ -133,8 +123,7 @@ export const configEntities: ConfigEntity[] = [
       { key: "funnel_order", header: "Funnel position", kind: "number", sortable: true },
       { key: "sort_order", header: "Order", kind: "number", sortable: true },
     ],
-    emptyTitle: "No lead stages yet",
-    emptyMessage: "Add the stages your sales process uses, for example New Lead, Follow Up and Sold.",
+    emptyTitle: "No lead stages found",
     searchPlaceholder: "Search stages…",
   },
   {
@@ -142,9 +131,7 @@ export const configEntities: ConfigEntity[] = [
     group: "pipeline",
     title: "Communication Statuses",
     itemLabel: "Communication status",
-    summary: "The outcome of a call or message. Can move the lead to a stage automatically.",
-    description:
-      "Staff choose a communication status when they save a follow-up. If a status is linked to a stage, the lead moves to that stage automatically and the journey records it as automation.",
+    summary: "Call and message outcomes.",
     fields: [
       nameField("Status name", "Call Back Later"),
       {
@@ -152,7 +139,7 @@ export const configEntities: ConfigEntity[] = [
         label: "Move the lead to this stage",
         type: "select",
         optionsFrom: { endpoint: "/crm/config/lead-stages/options", emptyLabel: "Do not change the stage" },
-        helper: "Optional. When someone saves a follow-up with this status, the lead moves to the chosen stage.",
+        helper: "Moves the lead to this stage.",
       },
       orderField,
       descriptionField,
@@ -163,8 +150,7 @@ export const configEntities: ConfigEntity[] = [
       { key: "mapped_stage_name", header: "Moves lead to", kind: "stage" },
       { key: "sort_order", header: "Order", kind: "number", sortable: true },
     ],
-    emptyTitle: "No communication statuses yet",
-    emptyMessage: "Add statuses such as Call Received or Busy so follow-ups can be recorded.",
+    emptyTitle: "No statuses found",
     searchPlaceholder: "Search statuses…",
   },
   simple(
@@ -172,7 +158,7 @@ export const configEntities: ConfigEntity[] = [
     "pipeline",
     "Lead Categories",
     "Lead category",
-    "How warm a lead is, for example Hot, Warm or Cold.",
+    "Hot, warm or cold.",
     "Hot",
   ),
   simple(
@@ -180,7 +166,7 @@ export const configEntities: ConfigEntity[] = [
     "pipeline",
     "Lead Sources",
     "Lead source",
-    "Where leads come from, for example Facebook or Walk-in.",
+    "Where leads come from.",
     "Walk-in",
   ),
   {
@@ -188,9 +174,7 @@ export const configEntities: ConfigEntity[] = [
     group: "pipeline",
     title: "Campaigns",
     itemLabel: "Campaign",
-    summary: "Marketing campaigns, and the Facebook form each one uses.",
-    description:
-      "A campaign belongs to a lead source. Add the Facebook Form ID so leads from that form are linked to the right campaign once Facebook is connected.",
+    summary: "Campaigns and Facebook forms.",
     fields: [
       nameField("Campaign name", "Eid Offer 2026"),
       {
@@ -205,7 +189,7 @@ export const configEntities: ConfigEntity[] = [
         type: "text",
         omitIfBlank: true,
         placeholder: "e.g. 1234567890",
-        helper: "Optional. Each form can belong to only one active campaign.",
+        helper: "One active campaign per form.",
       },
       orderField,
       descriptionField,
@@ -217,18 +201,17 @@ export const configEntities: ConfigEntity[] = [
       { key: "facebook_form_id", header: "Facebook Form ID", kind: "formId" },
       { key: "sort_order", header: "Order", kind: "number", sortable: true },
     ],
-    emptyTitle: "No campaigns yet",
-    emptyMessage: "Add a campaign to track which marketing effort brings in leads.",
+    emptyTitle: "No campaigns found",
     searchPlaceholder: "Search campaigns…",
   },
-  simple("professions", "lead", "Professions", "Profession", "What a lead does for a living.", "Engineer"),
-  simple("areas", "lead", "Areas", "Area", "Areas or neighbourhoods leads are interested in.", "Dhanmondi"),
+  simple("professions", "lead", "Professions", "Profession", "Lead occupations.", "Engineer"),
+  simple("areas", "lead", "Areas", "Area", "Areas of interest.", "Dhanmondi"),
   simple(
     "projects",
     "lead",
     "Interested Projects",
     "Project",
-    "The list of projects a lead can be interested in.",
+    "Projects leads can pick.",
     "Sunset Green Valley",
   ),
   {
@@ -236,8 +219,7 @@ export const configEntities: ConfigEntity[] = [
     group: "lead",
     title: "Price Ranges",
     itemLabel: "Price range",
-    summary: "Budget bands used when recording what a lead can afford.",
-    description: "Price ranges are shown on lead requirements. Amounts are in Bangladeshi Taka (BDT).",
+    summary: "Budget bands.",
     fields: [
       nameField("Range name", "50-80 Lakh"),
       {
@@ -255,7 +237,7 @@ export const configEntities: ConfigEntity[] = [
         defaultValue: 0,
         min: 0,
         step: 1,
-        helper: "Use 0 if there is no upper limit.",
+        helper: "0 means no upper limit.",
       },
       orderField,
       activeField,
@@ -266,8 +248,7 @@ export const configEntities: ConfigEntity[] = [
       { key: "max_amount", header: "Maximum", kind: "money" },
       { key: "sort_order", header: "Order", kind: "number", sortable: true },
     ],
-    emptyTitle: "No price ranges yet",
-    emptyMessage: "Add budget bands such as Below 50 Lakh or 1-2 Crore.",
+    emptyTitle: "No price ranges found",
     searchPlaceholder: "Search price ranges…",
   },
   simple(
@@ -275,16 +256,16 @@ export const configEntities: ConfigEntity[] = [
     "lead",
     "Requirement Types",
     "Requirement type",
-    "What a lead wants to buy, for example Flat or Land.",
+    "Flat, land and more.",
     "Flat",
   ),
-  simple("offers", "lead", "Offers", "Offer", "Discounts and offers staff can mention to leads.", "10% Discount"),
+  simple("offers", "lead", "Offers", "Offer", "Discounts and offers.", "10% Discount"),
   simple(
     "visit-places",
     "visit",
     "Visit Places",
     "Visit place",
-    "Where a visit can take place, for example Office or Project Site.",
+    "Where visits take place.",
     "Project Site",
   ),
   simple(
@@ -292,24 +273,23 @@ export const configEntities: ConfigEntity[] = [
     "visit",
     "Visit Statuses",
     "Visit status",
-    "Scheduled, Visited, Cancelled and Missed.",
+    "Visit outcomes.",
     "Scheduled",
-    "Visit statuses describe what happened to a visit. The four standard statuses are used by the visit screens and reports, so rename them with care.",
   ),
   simple(
     "task-types",
     "visit",
     "Task Types",
     "Task type",
-    "Kinds of tasks that can be scheduled on a lead.",
+    "Kinds of lead tasks.",
     "Document Collection",
   ),
 ];
 
 export const configGroups: { key: ConfigEntity["group"]; title: string; description: string }[] = [
-  { key: "pipeline", title: "Lead pipeline", description: "Stages, statuses, categories, sources and campaigns." },
-  { key: "lead", title: "Lead details", description: "Lists used on the lead form and requirements." },
-  { key: "visit", title: "Visits and tasks", description: "Places, statuses and task types for site visits." },
+  { key: "pipeline", title: "Lead pipeline", description: "Stages, statuses and sources." },
+  { key: "lead", title: "Lead details", description: "Lead form lists." },
+  { key: "visit", title: "Visits and tasks", description: "Places, statuses and tasks." },
 ];
 
 export function findConfigEntity(slug: string): ConfigEntity | undefined {

@@ -23,7 +23,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version=settings.version,
-    description="Sunset ERP foundation API: authentication, roles, settings, approvals and audit.",
+    description="Sunset CRM API.",
     docs_url=None if settings.is_production else "/docs",
     redoc_url=None if settings.is_production else "/redoc",
     openapi_url=None if settings.is_production else "/openapi.json",

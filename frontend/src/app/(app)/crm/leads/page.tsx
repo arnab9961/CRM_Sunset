@@ -265,7 +265,7 @@ function LeadsWorkspace() {
       if (onlySelected && !allFiltered) query.ids = Array.from(selected).join(",");
       const blob = await apiDownload("/crm/leads/export", query);
       saveBlob(blob, `crm-leads-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      toast.success("Lead export downloaded.");
+      toast.success("Export downloaded.");
     } catch (caught) {
       toast.error(caught instanceof ApiError ? caught.message : "The export could not be created.");
     } finally {
@@ -363,7 +363,7 @@ function LeadsWorkspace() {
   }
 
   async function deleteOne(row: CrmLead) {
-    if (!window.confirm(`Delete ${row.name} (${row.lead_code})? The lead moves to the deleted list and its history is kept.`)) return;
+    if (!window.confirm(`Delete ${row.name} (${row.lead_code})?`)) return;
     try {
       await api.delete(`/crm/leads/${row.id}`);
       toast.success("Lead deleted.");
@@ -379,7 +379,6 @@ function LeadsWorkspace() {
     <>
       <PageHeader
         title="Leads"
-        description="Every lead you are allowed to see, with filters, bulk actions and exports."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button
@@ -553,11 +552,6 @@ function LeadsWorkspace() {
             />
           }
           emptyTitle="No leads found"
-          emptyMessage={
-            activeFilterCount > 0 || searchTerm
-              ? "No leads match these filters. Try clearing a filter or searching by mobile number."
-              : "Create the first lead, or import your existing list to get started."
-          }
           emptyAction={
             can("crm", "edit") ? (
               <Button onClick={() => setFormOpen(true)} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
@@ -590,14 +584,13 @@ function LeadsWorkspace() {
             setPageSize(size);
             setPage(1);
           }}
-          hasFilters={activeFilterCount > 0 || Boolean(searchTerm)}
         />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span>{formatNumber(total)} lead(s)</span>
         <span className="text-xs">
-          You can see: {scope?.label ?? "Leads in your scope"}. Junk and deleted leads are hidden unless you filter for them.
+          Showing: {scope?.label ?? "your leads"}
         </span>
       </div>
 
@@ -625,7 +618,6 @@ function LeadsWorkspace() {
         activeCount={FILTER_KEYS.filter((key) => Boolean(draft[key])).length}
       >
         <div className="space-y-3">
-          <p className="text-sm text-muted">Choose any combination. Leave a filter on its first option to ignore it.</p>
           <Select label="Stage" value={draft.stage_id} onChange={(event) => setDraft({ ...draft, stage_id: event.target.value })} options={[{ value: "", label: "Any stage" }, { value: "none", label: "No stage" }, ...toOptions(lookups["lead-stages"])]} />
           <Select
             label="Lead status"
@@ -667,7 +659,6 @@ function LeadsWorkspace() {
               { value: "birthday", label: "Birthday" },
               { value: "anniversary", label: "Anniversary" },
             ]}
-            helper="With an occasion, the dates below mean the birthday or anniversary window (default: the next 30 days)."
           />
           <div className="grid grid-cols-2 gap-2">
             <DateInput label={draft.occasion ? "Occasion from" : "Lead date from"} value={draft.date_from} onChange={(event) => setDraft({ ...draft, date_from: event.target.value })} />
@@ -761,7 +752,6 @@ function MobileLeadList({
   onPage,
   pageSize,
   onPageSize,
-  hasFilters,
 }: {
   rows: CrmLead[];
   loading: boolean;
@@ -778,7 +768,6 @@ function MobileLeadList({
   onPage: (page: number) => void;
   pageSize: number;
   onPageSize: (size: number) => void;
-  hasFilters: boolean;
 }) {
   if (error) {
     return (
@@ -804,9 +793,6 @@ function MobileLeadList({
     return (
       <div className="rounded-xl border border-border bg-surface p-6 text-center">
         <p className="text-card font-semibold text-ink">No leads found</p>
-        <p className="mt-1 text-sm text-muted">
-          {hasFilters ? "No leads match these filters. Try clearing a filter." : "Create the first lead to get started."}
-        </p>
       </div>
     );
   }

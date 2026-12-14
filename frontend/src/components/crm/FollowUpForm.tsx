@@ -150,8 +150,8 @@ export function FollowUpForm({
         <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning" role="alert">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {lead.status === "junk"
-            ? "This lead is in the junk list. Restore the lead first, then add a follow-up."
-            : "This lead is already a customer, so new follow-ups are closed."}
+            ? "This lead is in the junk list."
+            : "This lead is already a customer."}
         </p>
       )}
 
@@ -164,7 +164,6 @@ export function FollowUpForm({
             onChange={(event) => setStatusId(event.target.value)}
             options={toOptions(statuses, "Choose a status")}
             error={errors.communication_status_id}
-            helper="What happened on this contact?"
           />
           <Select
             label="This activity was a"
@@ -197,7 +196,6 @@ export function FollowUpForm({
             value={possibility}
             onChange={(event) => setPossibility(event.target.value)}
             placeholder="Optional"
-            helper="Your own estimate from 0 to 100."
           />
           {activityType === "call" && (
             <>
@@ -265,7 +263,6 @@ export function FollowUpForm({
               value={offeredPrice}
               onChange={(event) => setOfferedPrice(event.target.value)}
               placeholder="BDT"
-              helper="What the customer offered."
             />
             <Input
               label="Pricing notes"
@@ -275,9 +272,6 @@ export function FollowUpForm({
               placeholder="Discount, payment plan, terms…"
             />
           </div>
-          <p className="mt-2 text-xs text-muted">
-            Property inventory arrives in a later phase, so this is recorded as notes for now.
-          </p>
         </fieldset>
 
         <fieldset className="rounded-lg border border-border p-3">
@@ -288,13 +282,6 @@ export function FollowUpForm({
               value={nextType}
               onChange={(event) => setNextType(event.target.value)}
               options={NEXT_TYPES}
-              helper={
-                nextType === "stop"
-                  ? "No reminder will be scheduled."
-                  : nextType === "visit"
-                    ? "A visit will be scheduled for you automatically."
-                    : "A reminder will appear in the follow-up queue."
-              }
             />
             <div>
               <Input

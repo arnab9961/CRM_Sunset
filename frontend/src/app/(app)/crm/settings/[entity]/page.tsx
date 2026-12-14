@@ -41,8 +41,7 @@ export default function CrmConfigEntityPage() {
   if (!entity) {
     return (
       <EmptyState
-        title="This list does not exist"
-        message="Go back to CRM Settings and choose one of the available lists."
+        title="List not found"
         action={
           <Button
             variant="secondary"
@@ -71,7 +70,6 @@ export default function CrmConfigEntityPage() {
       <ResourcePage<CrmConfigRow>
         key={entity.slug}
         title={entity.title}
-        description={`${entity.description} To hide an item without losing history, edit it and untick Active.`}
         breadcrumb={[
           { label: "CRM", href: "/crm" },
           { label: "Settings", href: "/crm/settings" },
@@ -84,7 +82,6 @@ export default function CrmConfigEntityPage() {
         fields={entity.fields}
         searchPlaceholder={entity.searchPlaceholder}
         emptyTitle={entity.emptyTitle}
-        emptyMessage={entity.emptyMessage}
         defaultSort="sort_order"
         defaultOrder="asc"
         minWidthClass="min-w-[34rem]"

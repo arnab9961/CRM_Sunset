@@ -15,13 +15,13 @@ from app.models import (
 
 
 def test_seed_data_is_present(db):
-    assert db.scalar(select(func.count(Role.id))) == 12
-    assert db.scalar(select(func.count(PermissionGroup.id))) == 20
-    assert db.scalar(select(func.count(Module.id))) == 9
-    assert db.scalar(select(func.count(DocumentSequence.id))) == 10
+    assert db.scalar(select(func.count(Role.id))) == 7
+    assert db.scalar(select(func.count(PermissionGroup.id))) == 15
+    assert db.scalar(select(func.count(Module.id))) == 2
+    assert db.scalar(select(func.count(DocumentSequence.id))) == 2
     assert db.scalar(select(func.count(SmsTemplate.id))) == 9
-    assert db.scalar(select(func.count(PrintTemplate.id))) == 5
-    assert db.scalar(select(func.count(ApprovalWorkflow.id))) == 4
+    assert db.scalar(select(func.count(PrintTemplate.id))) == 0
+    assert db.scalar(select(func.count(ApprovalWorkflow.id))) == 1
 
     admin = db.scalar(select(User).where(User.email == "admin@example.com"))
     assert admin is not None
@@ -43,3 +43,18 @@ def test_seed_is_idempotent(db):
     seed(db)
     assert db.scalar(select(func.count(RolePermission.id))) == first
     assert db.scalar(select(func.count(User.id))) == 1
+
+
+def test_seed_removes_unused_non_crm_setup_from_older_installs(db):
+    from app.seed import seed
+
+    old_role = Role(name="Viewer", slug="viewer", description="old")
+    old_group = PermissionGroup(code="billing", name="Billing", module="billing", sort_order=80)
+    old_module = Module(code="billing", name="Billing", description="old", is_enabled=False, sort_order=70)
+    db.add_all([old_role, old_group, old_module])
+    db.commit()
+    seed(db)
+    db.expire_all()
+    assert db.scalar(select(Role.id).where(Role.slug == "viewer")) is None
+    assert db.scalar(select(PermissionGroup.id).where(PermissionGroup.code == "billing")) is None
+    assert db.scalar(select(Module.id).where(Module.code == "billing")) is None

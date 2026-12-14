@@ -5,11 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Sunset ERP",
-    template: "%s · Sunset ERP",
+    default: "Sunset CRM",
+    template: "%s · Sunset CRM",
   },
   description:
-    "Sunset ERP foundation: a mobile-first real estate operations workspace.",
+    "Sunset CRM for real estate sales.",
 };
 
 export const viewport: Viewport = {

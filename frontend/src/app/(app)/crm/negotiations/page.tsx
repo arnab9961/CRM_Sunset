@@ -152,7 +152,6 @@ function NegotiationsWorkspace() {
     <>
       <PageHeader
         title="Deal negotiations"
-        description="Every price negotiation round across the leads you can see. Each round goes through the Deal Negotiation approval steps."
         actions={
           can("approvals", "view") ? (
             <Link href="/settings/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 text-sm font-semibold text-primary hover:bg-background">
@@ -193,8 +192,7 @@ function NegotiationsWorkspace() {
           setPage(1);
         }}
         searchPlaceholder="Search lead name, code or mobile…"
-        emptyTitle="No negotiations yet"
-        emptyMessage="Open a lead, go to the Negotiation tab and add a round to start."
+        emptyTitle="No negotiations found"
         minWidthClass="min-w-[1080px]"
       />
     </>

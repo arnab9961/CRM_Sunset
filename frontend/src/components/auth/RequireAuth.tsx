@@ -24,7 +24,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-background px-6">
         <div className="flex flex-col items-center gap-4 text-center">
           <LogoMark className="h-12 w-12" />
-          <p className="text-card font-semibold text-ink">Loading Sunset ERP…</p>
+          <p className="text-card font-semibold text-ink">Loading Sunset CRM…</p>
           <Loader2 className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
           <span className="sr-only">Loading</span>
         </div>

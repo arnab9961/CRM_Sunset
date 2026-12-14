@@ -143,7 +143,7 @@ export default function CrmTeamsPage() {
       const saved = editing
         ? await api.put<CrmTeam>(`/crm/teams/${editing.id}`, payload)
         : await api.post<CrmTeam>("/crm/teams", payload);
-      success(editing ? "Team updated" : "Team added", "Your changes have been saved.");
+      success(editing ? "Team updated" : "Team added");
       if (saved.warnings && saved.warnings.length > 0) {
         info("Some people were moved", saved.warnings.join(" "));
       }
@@ -166,7 +166,7 @@ export default function CrmTeamsPage() {
     setDeleting(true);
     try {
       await api.delete(`/crm/teams/${deleteTarget.id}`);
-      success("Team deleted", "The team has been removed.");
+      success("Team deleted");
       setDeleteTarget(null);
       if (items.length === 1 && page > 1) setPage(page - 1);
       else setReloadKey((current) => current + 1);
@@ -237,7 +237,6 @@ export default function CrmTeamsPage() {
     <PermissionGate group="crm_config">
       <PageHeader
         title="Teams"
-        description="Group sales people into teams. The team leader can see all of the team's leads. A person can be in one team at a time."
         breadcrumb={[
           { label: "CRM", href: "/crm" },
           { label: "Settings", href: "/crm/settings" },
@@ -282,8 +281,7 @@ export default function CrmTeamsPage() {
           setPage(1);
         }}
         searchPlaceholder="Search teams…"
-        emptyTitle="No teams yet"
-        emptyMessage="Add a team, choose its leader and pick the sales people who belong to it."
+        emptyTitle="No teams found"
         emptyAction={
           canEdit ? (
             <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={openCreate}>
@@ -297,7 +295,6 @@ export default function CrmTeamsPage() {
       <FormModal
         open={modalOpen}
         title={editing ? "Edit Team" : "Add Team"}
-        description="Fields marked * are required."
         onClose={() => setModalOpen(false)}
         busy={saving}
         footer={
@@ -328,26 +325,21 @@ export default function CrmTeamsPage() {
           <Textarea
             label="Description"
             value={form.description}
-            helper="Optional."
             onChange={(event) => setForm({ ...form, description: event.target.value })}
           />
           <Select
             label="Team leader"
             options={leaderOptions}
             value={form.leader_user_id}
-            helper="The leader sees every lead of the team. They are added to the team automatically."
             onChange={(event) => setForm({ ...form, leader_user_id: event.target.value })}
           />
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-ink">Team members</legend>
-            <p className="mb-2 text-sm text-muted">
-              Only people who can use the CRM are listed. Choosing someone who is already in another team moves them here.
-            </p>
             <div className="max-h-60 overflow-y-auto rounded-lg border border-border p-1.5">
               {usersLoading ? (
                 <p className="p-3 text-sm text-muted">Loading people…</p>
               ) : users.length === 0 ? (
-                <p className="p-3 text-sm text-muted">No CRM users found. Add users with CRM access first.</p>
+                <p className="p-3 text-sm text-muted">No CRM users found.</p>
               ) : (
                 users
                   .filter((user) => user.id !== form.leader_user_id)
@@ -376,12 +368,10 @@ export default function CrmTeamsPage() {
             min={0}
             value={form.sort_order}
             error={errors.sort_order}
-            helper="Smaller numbers appear first."
             onChange={(event) => setForm({ ...form, sort_order: event.target.value })}
           />
           <Checkbox
             label="Active"
-            helper="Inactive teams stay in history, but their leader no longer gets team access."
             checked={form.is_active}
             onChange={(event) => setForm({ ...form, is_active: event.target.checked })}
           />
@@ -393,7 +383,7 @@ export default function CrmTeamsPage() {
         title="Delete team?"
         message={
           deleteTarget
-            ? `This removes the team "${deleteTarget.name}" and its member list. Teams that have leads cannot be deleted; make them inactive instead.`
+            ? `Delete team "${deleteTarget.name}"? Teams with leads cannot be deleted.`
             : ""
         }
         confirmLabel="Delete"

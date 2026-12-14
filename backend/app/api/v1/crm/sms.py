@@ -39,7 +39,7 @@ KNOWN_PLACEHOLDERS = {"customer_name", "name", "lead_code", "project_name", "com
 
 def _company_name(db: Session) -> str:
     value = db.scalar(select(Setting.value).where(Setting.key == "company_name"))
-    return value if isinstance(value, str) and value else "Sunset ERP"
+    return value if isinstance(value, str) and value else "Sunset CRM"
 
 
 def _placeholder_values(db: Session, lead: CrmLead, projects: dict[str, str], company: str, today: date) -> dict:

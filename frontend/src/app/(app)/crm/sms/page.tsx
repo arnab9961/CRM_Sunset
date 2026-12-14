@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Filter } from "lucide-react";
+import { Filter } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -74,7 +74,7 @@ function SmsWorkspace() {
     <>
       <PageHeader
         title="SMS queue"
-        description="Prepare messages for the leads you can see. The SMS gateway is not connected yet, so messages wait in the queue and are never sent."
+        description={SMS_DISABLED_MESSAGE}
         breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "SMS queue" }]}
         badge={<StatusBadge tone="warning">Not connected yet</StatusBadge>}
       />
@@ -82,10 +82,7 @@ function SmsWorkspace() {
       {canSend && (
         <div className="mb-6 grid gap-5 lg:grid-cols-[1fr_1.3fr]">
           <Card>
-            <CardHeader
-              title="1. Who should get it?"
-              description="Narrow the audience here, or tick leads on the Leads screen and use Send SMS or Wish SMS there."
-            />
+            <CardHeader title="1. Audience" />
             <CardBody className="space-y-3">
               <Input
                 label="Search"
@@ -97,17 +94,11 @@ function SmsWorkspace() {
               <Select label="Source" value={audience.source_id} onChange={(event) => setAudience({ ...audience, source_id: event.target.value })} options={toOptions(lookups["lead-sources"], "Any source")} />
               <Select label="Stage" value={audience.stage_id} onChange={(event) => setAudience({ ...audience, stage_id: event.target.value })} options={toOptions(lookups["lead-stages"], "Any stage")} />
               <Select label="Interested project" value={audience.project_id} onChange={(event) => setAudience({ ...audience, project_id: event.target.value })} options={toOptions(lookups["projects"], "Any project")} />
-              <p className="text-sm text-muted">
-                With no filters, the audience is every active lead you are allowed to see. The count in step 2 shows exactly how many people will be in the queue.{" "}
-                <Link href="/crm/leads" className="font-semibold text-accent hover:underline">
-                  Open the Leads screen
-                </Link>
-              </p>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="2. Write the message" description="Pick a template, edit it, and check the count before saving." />
+            <CardHeader title="2. Message" />
             <CardBody className="space-y-3">
               {saved && (
                 <p className="flex items-start gap-2 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-sm text-success" role="status">
@@ -119,7 +110,7 @@ function SmsWorkspace() {
                 confirmFirst
                 onQueued={(message) => {
                   setSaved(message);
-                  toast.info("Saved to the SMS queue.", SMS_DISABLED_MESSAGE);
+                  toast.info("Saved to the SMS queue.");
                   setLogKey((value) => value + 1);
                 }}
                 onError={(message) => toast.error(message)}
@@ -209,10 +200,6 @@ function QueueLog({ reloadKey }: { reloadKey: number }) {
 
   return (
     <>
-      <p className="mb-3 flex items-start gap-2 text-sm text-muted">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
-        Every message here has the status &quot;Not connected yet&quot;. None has been sent.
-      </p>
       <DataTable
         data={rows}
         columns={columns}
@@ -246,8 +233,7 @@ function QueueLog({ reloadKey }: { reloadKey: number }) {
             Filters{activeCount > 0 ? ` (${activeCount})` : ""}
           </Button>
         }
-        emptyTitle="The SMS queue is empty"
-        emptyMessage="Messages you save will be listed here. Nothing is sent until an SMS gateway is connected."
+        emptyTitle="No messages found"
         minWidthClass="min-w-[820px]"
       />
       <FilterDrawer

@@ -192,27 +192,21 @@ export function LeadBulkModal({ kind, target, count, users, onClose, onDone, onE
       footer={footer}
     >
       {kind === "delete" && (
-        <p className="text-sm text-muted">
-          Deleted leads are soft-deleted: they disappear from the working list but the history is kept for audit.
-        </p>
+        <p className="text-sm text-muted">Delete the selected leads?</p>
       )}
 
       {kind === "junk" && (
         <div className="space-y-3">
           <Input label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why are these leads junk?" />
-          <p className="text-sm text-muted">Junk leads can be restored later from the Junk Leads screen. Leads that are already junk or converted are skipped.</p>
         </div>
       )}
 
       {kind === "convert" && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">
-            Each active lead becomes a customer and keeps its full history. Junk and already converted leads are skipped.
-          </p>
           {allowDuplicate && (
             <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              Some leads share a mobile number with an existing customer. Tick the box to convert them anyway.
+              Some leads share a mobile number with an existing customer.
             </p>
           )}
           <Checkbox
@@ -233,7 +227,6 @@ export function LeadBulkModal({ kind, target, count, users, onClose, onDone, onE
               { value: "sr", label: "Sales representative (SR)" },
               { value: "cr", label: "Customer representative (CR)" },
             ]}
-            helper={kind === "transfer" ? "The chosen owner is replaced; the history keeps who had the lead before." : undefined}
           />
           <Select
             label={kind === "assign" ? "Assign to" : "Transfer to"}
@@ -242,16 +235,11 @@ export function LeadBulkModal({ kind, target, count, users, onClose, onDone, onE
             options={userOptions(users, "Choose a user")}
           />
           <Input label="Note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Optional note for the history" />
-          <p className="text-xs text-muted">Leads you cannot see, and leads that already belong to this person, are skipped and counted.</p>
         </div>
       )}
 
       {kind === "shuffle" && (
         <div className="space-y-3">
-          <p className="text-sm text-muted">
-            Choose the people who should share these leads. Each gets the same number of leads (one more for some when it
-            does not divide evenly). Preview first - nothing changes until you apply.
-          </p>
           <Select
             label="Shuffle"
             value={role}
@@ -281,7 +269,7 @@ export function LeadBulkModal({ kind, target, count, users, onClose, onDone, onE
           {preview && (
             <div className="rounded-lg border border-info/30 bg-info-soft p-3" role="status">
               <p className="text-sm font-semibold text-info">
-                Preview: {preview.total} lead(s) will be shared like this
+                Preview: {preview.total} lead(s)
               </p>
               <ul className="mt-1 space-y-1 text-sm text-ink">
                 {preview.preview.map((item) => (
@@ -290,7 +278,6 @@ export function LeadBulkModal({ kind, target, count, users, onClose, onDone, onE
                   </li>
                 ))}
               </ul>
-              <p className="mt-1 text-xs text-muted">Applying uses exactly this plan.</p>
             </div>
           )}
         </div>

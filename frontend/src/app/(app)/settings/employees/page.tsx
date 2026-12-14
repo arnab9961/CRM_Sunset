@@ -15,7 +15,6 @@ const fields: ResourceField[] = [
     type: "text",
     required: true,
     placeholder: "EMP-001",
-    helper: "A unique ID for this employee.",
     section: "Identity",
   },
   { name: "full_name", label: "Full name", type: "text", required: true, placeholder: "Employee full name", section: "Identity" },
@@ -24,7 +23,7 @@ const fields: ResourceField[] = [
     label: "Mobile number",
     type: "text",
     placeholder: "01XXXXXXXXX",
-    helper: "Bangladesh mobile number: 11 digits starting with 01.",
+    helper: "11-digit mobile.",
     section: "Contact",
   },
   { name: "email", label: "Email", type: "email", placeholder: "employee@company.com", section: "Contact" },
@@ -63,7 +62,6 @@ const fields: ResourceField[] = [
     min: 0,
     step: 1,
     defaultValue: 0,
-    helper: "Shown in taka. Use 0 if salary is not set yet.",
     section: "Job",
   },
   { name: "date_of_birth", label: "Date of birth", type: "date", section: "Personal" },
@@ -137,7 +135,6 @@ export default function EmployeesPage() {
     <PermissionGate group="hrm">
       <ResourcePage<Employee>
         title="Employees"
-        description="Employee records used for user accounts, approvals and later HRM modules."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Employees" }]}
         endpoint="employees"
         permissionGroup="hrm"
@@ -145,8 +142,7 @@ export default function EmployeesPage() {
         columns={columns}
         fields={fields}
         searchPlaceholder="Search by name, employee ID, phone or email…"
-        emptyTitle="No employees yet"
-        emptyMessage="Add your first employee, then link a login account from the Users screen."
+        emptyTitle="No employees found"
         rowLabel={(row) => row.full_name}
         defaultSort="full_name"
         defaultOrder="asc"

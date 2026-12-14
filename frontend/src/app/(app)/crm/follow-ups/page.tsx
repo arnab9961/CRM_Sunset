@@ -24,12 +24,12 @@ type Bucket = keyof CrmQueueCounts;
 type QueueRow = (CrmLead & { is_untouched?: boolean }) | CrmCompletedItem;
 type QueueResponse = Page<QueueRow> & { counts: CrmQueueCounts; as_of: string };
 
-const bucketMeta: { key: Bucket; label: string; helper: string }[] = [
-  { key: "due_today", label: "Due today", helper: "Scheduled from now until midnight tonight." },
-  { key: "overdue", label: "Overdue", helper: "The planned time has passed and nothing was recorded. Work these first." },
-  { key: "upcoming", label: "Upcoming", helper: "Scheduled for tomorrow or later." },
-  { key: "completed", label: "Completed", helper: "Follow-ups that were saved. Uses today unless you pick dates." },
-  { key: "untouched", label: "Untouched", helper: "Assigned leads where nobody has recorded anything since they were assigned." },
+const bucketMeta: { key: Bucket; label: string }[] = [
+  { key: "due_today", label: "Due today" },
+  { key: "overdue", label: "Overdue" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "completed", label: "Completed" },
+  { key: "untouched", label: "Untouched" },
 ];
 
 const emptyFilters = {
@@ -194,7 +194,6 @@ function FollowUpQueue() {
     <>
       <PageHeader
         title="Follow-up queue"
-        description="Work today's calls and visits first. Times are in company local time."
         actions={
           <Button variant="secondary" onClick={() => void load()} leftIcon={<Clock className="h-4 w-4" aria-hidden="true" />}>
             Refresh queue
@@ -249,7 +248,6 @@ function FollowUpQueue() {
           Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
         </Button>
       </div>
-      <p className="mb-3 text-sm text-muted">{bucketMeta.find((item) => item.key === bucket)?.helper}</p>
 
       <div className="hidden md:block">
         {completedMode ? (
@@ -274,8 +272,7 @@ function FollowUpQueue() {
               setPage(1);
             }}
             searchPlaceholder="Search name, mobile or code"
-            emptyTitle="Nothing completed in this period"
-            emptyMessage="Saved follow-ups appear here. Pick a date range in Filters to look further back."
+            emptyTitle="No follow-ups found"
             minWidthClass="min-w-[860px]"
           />
         ) : (
@@ -300,8 +297,7 @@ function FollowUpQueue() {
               setPage(1);
             }}
             searchPlaceholder="Search name, mobile or code"
-            emptyTitle="Queue is clear"
-            emptyMessage={bucket === "overdue" ? "No overdue follow-ups. Great work." : "Nothing in this list right now."}
+            emptyTitle="No follow-ups found"
             minWidthClass="min-w-[860px]"
           />
         )}
@@ -331,7 +327,7 @@ function FollowUpQueue() {
           </div>
         ) : rows.length === 0 ? (
           <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-muted">
-            {completedMode ? "Nothing completed in this period." : "Queue is clear. Nothing in this list right now."}
+            No follow-ups found.
           </div>
         ) : (
           <ul className="space-y-3">
@@ -404,7 +400,7 @@ function FollowUpQueue() {
         activeCount={Object.values(draft).filter(Boolean).length}
       >
         <div className="space-y-3">
-          <Select label="Person" value={draft.user_id} onChange={(event) => setDraft({ ...draft, user_id: event.target.value })} options={userOptions(users, "Anyone")} helper="Owner of the lead or the person the next activity is assigned to. For Completed: who saved it." />
+          <Select label="Person" value={draft.user_id} onChange={(event) => setDraft({ ...draft, user_id: event.target.value })} options={userOptions(users, "Anyone")} />
           <Select label="Team" value={draft.team_id} onChange={(event) => setDraft({ ...draft, team_id: event.target.value })} options={[{ value: "", label: "Any team" }, ...teams.map((team) => ({ value: team.id, label: team.name }))]} />
           <Select label="Interested project" value={draft.project_id} onChange={(event) => setDraft({ ...draft, project_id: event.target.value })} options={toOptions(lookups.projects, "Any project")} />
           <Select label="Lead stage" value={draft.stage_id} onChange={(event) => setDraft({ ...draft, stage_id: event.target.value })} options={toOptions(lookups["lead-stages"], "Any stage")} />
@@ -425,7 +421,6 @@ function FollowUpQueue() {
             <DateInput label="From date" value={draft.date_from} onChange={(event) => setDraft({ ...draft, date_from: event.target.value })} />
             <DateInput label="To date" value={draft.date_to} onChange={(event) => setDraft({ ...draft, date_to: event.target.value })} />
           </div>
-          <p className="text-xs text-muted">Dates narrow the planned time, or the saved time on the Completed tab.</p>
         </div>
       </FilterDrawer>
     </>

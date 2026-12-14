@@ -122,7 +122,6 @@ function TransferHistory() {
     <>
       <PageHeader
         title="Transfer history"
-        description="Every assignment, transfer, shuffle, import and Facebook assignment, newest first. You only see leads you are allowed to see."
         actions={
           <Button
             variant="secondary"
@@ -185,7 +184,6 @@ function TransferHistory() {
         }}
         searchPlaceholder="Search lead name, code or mobile"
         emptyTitle="No transfers found"
-        emptyMessage="When leads are assigned, transferred or shuffled, each change is listed here."
         minWidthClass="min-w-[900px]"
       />
 
@@ -221,7 +219,6 @@ function TransferHistory() {
             value={draft.user_id}
             onChange={(event) => setDraft({ ...draft, user_id: event.target.value })}
             options={userOptions(users, "Anyone")}
-            helper="Matches the person who gave the lead, received it, or made the change."
           />
           <div className="grid grid-cols-2 gap-2">
             <DateInput label="From date" value={draft.date_from} onChange={(event) => setDraft({ ...draft, date_from: event.target.value })} />

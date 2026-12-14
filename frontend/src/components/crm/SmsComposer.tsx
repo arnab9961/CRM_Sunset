@@ -13,7 +13,7 @@ import { formatNumber } from "@/lib/format";
 import { smsSegments } from "@/lib/sms";
 
 export const SMS_DISABLED_MESSAGE =
-  "SMS gateway is not connected yet. Messages are saved in the queue and will not be sent.";
+  "Add the gateway credentials in Settings → Integrations.";
 
 export type WishType = "none" | "birthday" | "anniversary";
 
@@ -154,8 +154,8 @@ export function SmsComposer({
       setConfirmOpen(false);
       onQueued(
         result.queued === 0
-          ? `No SMS was saved because no lead matches. ${result.message}`
-          : `${formatNumber(result.queued)} SMS saved in the queue. ${result.message}`,
+          ? "No SMS saved. No lead matches."
+          : `${formatNumber(result.queued)} SMS saved in the queue.`,
         result.queued,
       );
     } catch (caught) {
@@ -176,7 +176,7 @@ export function SmsComposer({
         role="note"
       >
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        Not connected yet. {SMS_DISABLED_MESSAGE}
+        <span><strong>Not connected yet.</strong> {SMS_DISABLED_MESSAGE}</span>
       </p>
 
       {wishChoices && (
@@ -190,7 +190,6 @@ export function SmsComposer({
               { value: "birthday", label: "Birthday wish" },
               { value: "anniversary", label: "Anniversary wish" },
             ]}
-            helper="A wish only reaches leads whose birthday or anniversary falls in the dates below (the year is ignored)."
           />
           {wish !== "none" && (
             <div className="grid grid-cols-2 gap-2">
@@ -198,13 +197,11 @@ export function SmsComposer({
                 label="From date"
                 value={wishFrom}
                 onChange={(event) => setWishFrom(event.target.value)}
-                helper="Leave empty for today."
               />
               <DateInput
                 label="To date"
                 value={wishTo}
                 onChange={(event) => setWishTo(event.target.value)}
-                helper="Leave empty for the same day."
               />
             </div>
           )}
@@ -216,21 +213,19 @@ export function SmsComposer({
         value={templateId}
         onChange={(event) => (event.target.value ? choose(event.target.value) : setTemplateId(""))}
         options={[{ value: "", label: "Write my own message" }, ...templates.map((item) => ({ value: item.id, label: item.name }))]}
-        helper="Picking a template fills the message. You can still edit it."
       />
       <Textarea
         label="Message"
         rows={4}
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        helper="Placeholders such as {customer_name}, {project_name}, {lead_code}, {company_name} and {date} are filled in for each person."
       />
       <p className="text-sm text-muted" aria-live="polite">
-        {counter.length} characters · {counter.segments} SMS part(s) · {counter.unicode ? "Unicode (Bangla) text: 70 per part, 67 when split" : "Standard text: 160 per part, 153 when split"}
+        {counter.length} characters · {counter.segments} SMS part(s) · {counter.unicode ? "Unicode: 70 per part" : "Standard: 160 per part"}
       </p>
       {preview && preview.unknown_placeholders.length > 0 && (
         <p className="text-sm text-warning">
-          These placeholders are not recognised and will be sent as written: {preview.unknown_placeholders.map((token) => `{${token}}`).join(", ")}
+          Unknown placeholders: {preview.unknown_placeholders.map((token) => `{${token}}`).join(", ")}
         </p>
       )}
 
@@ -248,7 +243,7 @@ export function SmsComposer({
             )}
             {preview.recipients === 0 && (
               <p className="mt-1 text-sm text-muted">
-                {wish === "none" ? "No leads match yet." : "No lead has a matching birthday or anniversary in these dates."}
+                {wish === "none" ? "No leads match yet." : "No matching leads in these dates."}
               </p>
             )}
           </>
@@ -272,7 +267,7 @@ export function SmsComposer({
         <ConfirmDialog
           open={confirmOpen}
           title="Save these messages to the queue?"
-          message={`${formatNumber(recipients)} message(s) will be saved with status Disabled. ${SMS_DISABLED_MESSAGE}`}
+          message={`${formatNumber(recipients)} message(s) will be saved to the queue.`}
           confirmLabel="Save to queue"
           onClose={() => setConfirmOpen(false)}
           onConfirm={() => void save()}

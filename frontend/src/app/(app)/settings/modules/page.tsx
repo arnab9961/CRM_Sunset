@@ -1,6 +1,6 @@
 "use client";
 
-import { Blocks, Info, Loader2, RefreshCw } from "lucide-react";
+import { Blocks, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { PermissionGate } from "@/components/auth/PermissionGate";
@@ -53,12 +53,7 @@ function ModulesContent() {
       setModules((current) =>
         current.map((row) => (row.code === module.code ? updated : row)),
       );
-      success(
-        `${module.name} ${next ? "enabled" : "disabled"}`,
-        next
-          ? "The module will appear for users who have permission."
-          : "The module is hidden until it is enabled again.",
-      );
+      success(`${module.name} ${next ? "enabled" : "disabled"}`);
     } catch (caught) {
       setModules(previous);
       toastError("Could not update module", caught instanceof ApiError ? caught.message : "Please try again.");
@@ -71,7 +66,6 @@ function ModulesContent() {
     <>
       <PageHeader
         title="Modules"
-        description="Turn business modules on or off as they are rolled out. Permissions still decide who can open each module."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Modules" }]}
         actions={
           <Button variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={() => void load()}>
@@ -80,19 +74,10 @@ function ModulesContent() {
         }
       />
 
-      <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-sm text-warning">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <p>
-          <span className="font-semibold">Only the Dashboard is active in this phase.</span>{" "}
-          Enabling another module does not build its screens yet; the navigation still
-          shows a &ldquo;Coming soon&rdquo; page.
-        </p>
-      </div>
-
       {loadError ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3">
-            <p className="text-sm font-semibold text-danger">We could not load the module list.</p>
+            <p className="text-sm font-semibold text-danger">Could not load modules.</p>
             <p className="text-sm text-muted">{loadError}</p>
             <Button variant="secondary" size="sm" onClick={() => void load()}>
               Try again
@@ -116,8 +101,7 @@ function ModulesContent() {
           <CardBody className="flex flex-col items-center py-10 text-center">
             <Blocks className="h-8 w-8 text-muted" aria-hidden="true" />
             <p className="mt-2 text-sm font-semibold text-ink">No modules configured</p>
-            <p className="text-sm text-muted">Run the database seed to add the module list.</p>
-          </CardBody>
+                      </CardBody>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -145,12 +129,7 @@ function ModulesContent() {
                     />
                   )}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{module.description ?? "No description."}</p>
-                {!canEdit && (
-                  <p className="mt-3 rounded bg-neutralsoft px-2.5 py-1.5 text-xs text-muted">
-                    You can view modules but cannot change them.
-                  </p>
-                )}
+                {module.description && <p className="mt-2 text-sm text-muted">{module.description}</p>}
               </CardBody>
             </Card>
           ))}

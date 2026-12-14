@@ -69,10 +69,10 @@ def test_settings_and_modules(client):
     assert any(item["key"] == "company_name" for item in settings.json())
 
     saved = client.put(
-        "/api/v1/settings/company_name", headers=headers, json={"value": "Sunset ERP Demo"}
+        "/api/v1/settings/company_name", headers=headers, json={"value": "Sunset CRM Demo"}
     )
     assert saved.status_code == 200
-    assert saved.json()["value"] == "Sunset ERP Demo"
+    assert saved.json()["value"] == "Sunset CRM Demo"
 
     toggled = client.patch(
         "/api/v1/modules/crm", headers=headers, json={"is_enabled": True}

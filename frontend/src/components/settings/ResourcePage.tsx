@@ -321,10 +321,10 @@ export function ResourcePage<T extends { id: string }>({
     try {
       if (editing) {
         await api.put<T>(`/${endpoint}/${editing.id}`, payload);
-        success(`${itemLabel} updated`, "Your changes have been saved.");
+        success(`${itemLabel} updated`);
       } else {
         await api.post<T>(`/${endpoint}`, payload);
-        success(`${itemLabel} added`, "The new record has been saved.");
+        success(`${itemLabel} added`);
       }
       setModalOpen(false);
       setReloadKey((current) => current + 1);
@@ -345,12 +345,7 @@ export function ResourcePage<T extends { id: string }>({
     setDeleting(true);
     try {
       await api.delete(`/${endpoint}/${deleteTarget.id}`);
-      success(
-        `${itemLabel} ${deleteMode === "deactivate" ? "deactivated" : "deleted"}`,
-        deleteMode === "deactivate"
-          ? "The account can no longer sign in. The record is kept for history."
-          : "The record has been removed.",
-      );
+      success(`${itemLabel} ${deleteMode === "deactivate" ? "deactivated" : "deleted"}`);
       setDeleteTarget(null);
       if (items.length === 1 && page > 1) setPage(page - 1);
       else setReloadKey((current) => current + 1);
@@ -451,8 +446,8 @@ export function ResourcePage<T extends { id: string }>({
         sortBy={sortBy}
         sortOrder={sortOrder}
         onSort={handleSort}
-        emptyTitle={emptyTitle ?? `No ${itemLabel.toLowerCase()}s yet`}
-        emptyMessage={emptyMessage ?? `Add your first ${itemLabel.toLowerCase()} to get started.`}
+        emptyTitle={emptyTitle ?? `No ${itemLabel.toLowerCase()}s found`}
+        emptyMessage={emptyMessage}
         emptyAction={
           canCreate ? (
             <Button leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={openCreate}>
@@ -515,11 +510,6 @@ export function ResourcePage<T extends { id: string }>({
       <FormModal
         open={modalOpen}
         title={editing ? `Edit ${itemLabel}` : `Add ${itemLabel}`}
-        description={
-          editing
-            ? `Update the details below and save your changes.`
-            : `Fill in the details below. Fields marked * are required.`
-        }
         onClose={() => setModalOpen(false)}
         busy={saving}
         footer={
@@ -625,8 +615,8 @@ export function ResourcePage<T extends { id: string }>({
         message={
           deleteTarget
             ? deleteMode === "deactivate"
-              ? `This will stop "${rowLabel ? rowLabel(deleteTarget) : String((deleteTarget as Record<string, unknown>).name ?? itemLabel)}" from signing in. The record is kept for history and can be reactivated by editing the user.`
-              : `This will permanently remove "${rowLabel ? rowLabel(deleteTarget) : String((deleteTarget as Record<string, unknown>).name ?? itemLabel)}". You cannot undo this action.`
+              ? `Deactivate "${rowLabel ? rowLabel(deleteTarget) : String((deleteTarget as Record<string, unknown>).name ?? itemLabel)}"? They will no longer be able to sign in.`
+              : `Delete "${rowLabel ? rowLabel(deleteTarget) : String((deleteTarget as Record<string, unknown>).name ?? itemLabel)}"? This cannot be undone.`
             : ""
         }
         confirmLabel={removeVerb}

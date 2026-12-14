@@ -99,7 +99,6 @@ function ImportsWorkspace() {
     <>
       <PageHeader
         title="Import leads"
-        description="Bring in leads from an Excel sheet or a lead-fair CSV. Every import is saved in the history with its problem rows."
         breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Import" }]}
       />
       <Tabs
@@ -162,12 +161,12 @@ function FileField({
 function PreviewCard({ preview, fair }: { preview: PreviewResult; fair?: boolean }) {
   return (
     <div className="rounded-lg border border-info/30 bg-info-soft p-3 text-sm" role="status">
-      <p className="font-semibold text-info">Check before you import</p>
+      <p className="font-semibold text-info">Preview</p>
       <ul className="mt-1 space-y-0.5 text-ink">
         <li>File: {preview.filename}</li>
         {fair && (
           <li>
-            Executive: <strong>{preview.executive_name}</strong> (code {preview.executive_code}). Every lead goes to this person.
+            Executive: <strong>{preview.executive_name}</strong> (code {preview.executive_code})
           </li>
         )}
         <li>Rows in the file: {formatNumber(preview.rows)}</li>
@@ -189,7 +188,6 @@ function PreviewCard({ preview, fair }: { preview: PreviewResult; fair?: boolean
               </li>
             ))}
           </ul>
-          <p className="text-muted">Add these in CRM Settings, or fix the spelling in your file.</p>
         </div>
       )}
       {preview.sample_errors.length > 0 && (
@@ -297,7 +295,7 @@ function ExcelImport({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
       <Card>
-        <CardHeader title="1. Get the template" description="Use these exact columns. The first row is an example and is skipped if you forget to delete it." />
+        <CardHeader title="1. Get the template" />
         <CardBody className="space-y-3">
           <Button
             variant="secondary"
@@ -307,15 +305,12 @@ function ExcelImport({ onDone }: { onDone: () => void }) {
           >
             Download Excel template
           </Button>
-          <p className="text-sm text-muted">
-            Every lead needs a name and an 11-digit mobile number starting with 01. Source, category, area, project, stage and assigned people must match
-            names in CRM Settings.
-          </p>
+          <p className="text-sm text-muted">Required: name and 11-digit mobile number.</p>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="2. Upload and check" description="Defaults fill in blanks. A value written in the file always wins." />
+        <CardHeader title="2. Upload and check" />
         <CardBody className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Select label="Default source" value={defaults.source_id} onChange={change("source_id")} options={toOptions(lookups["lead-sources"], "No default")} />
@@ -326,14 +321,12 @@ function ExcelImport({ onDone }: { onDone: () => void }) {
               value={defaults.stage_id}
               onChange={change("stage_id")}
               options={toOptions(lookups["lead-stages"], "New Lead")}
-              helper="Empty means New Lead."
             />
             <Select
               label="Assign to"
               value={defaults.assign_user_id}
               onChange={change("assign_user_id")}
               options={userOptions(users, "Leave unassigned")}
-              helper="Used when the Assigned SR column is blank."
             />
             <Select
               label="If a mobile number already exists"
@@ -343,7 +336,6 @@ function ExcelImport({ onDone }: { onDone: () => void }) {
                 setPreview(null);
               }}
               options={DUPLICATE_OPTIONS}
-              helper="Applies to numbers already in the CRM and numbers repeated in the file."
             />
           </div>
           <FileField
@@ -356,7 +348,7 @@ function ExcelImport({ onDone }: { onDone: () => void }) {
             }}
             accept=".xlsx,.xlsm,.csv"
             label="Excel file"
-            helper="Choose the filled-in template (.xlsx)."
+            helper=".xlsx file"
             inputKey={inputKey}
           />
           {error && (
@@ -438,22 +430,19 @@ function FairImport({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
       <Card>
-        <CardHeader title="How the file name works" description="The employee code of the executive comes first, then an underscore." />
+        <CardHeader title="How the file name works" />
         <CardBody className="space-y-3 text-sm text-muted">
           <p>
-            Example: <strong className="text-ink">20260001_lead-fair.csv</strong>. Everything before the first underscore (20260001) is the executive&apos;s employee
-            code. All leads in the file are assigned to that executive.
+            File name starts with the employee code, for example <strong className="text-ink">20260001_lead-fair.csv</strong>.
           </p>
-          <p>The code must belong to an active employee with a login. If it does not, nothing is imported and the message tells you which code was wrong.</p>
           <p>
-            The file needs a <strong className="text-ink">Name</strong> and a <strong className="text-ink">Mobile</strong> column. Other columns from the Excel template
-            also work. The source is Lead Fair unless the file has its own Source column.
+            Required columns: <strong className="text-ink">Name</strong> and <strong className="text-ink">Mobile</strong>.
           </p>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="Upload and check" description="Check the file first. You will see who gets the leads before anything is saved." />
+        <CardHeader title="Upload and check" />
         <CardBody className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Select label="Default category" value={defaults.category_id} onChange={change("category_id")} options={toOptions(lookups["lead-categories"], "No default")} />
@@ -479,7 +468,7 @@ function FairImport({ onDone }: { onDone: () => void }) {
             }}
             accept=".csv"
             label="Lead fair CSV file"
-            helper="Choose a .csv file such as 20260001_lead-fair.csv."
+            helper=".csv file"
             inputKey={inputKey}
           />
           {error && (
@@ -497,7 +486,7 @@ function FairImport({ onDone }: { onDone: () => void }) {
               Import leads
             </Button>
           </div>
-          {!preview && file && <p className="text-right text-xs text-muted">Check the file first to enable the import.</p>}
+          {!preview && file && <p className="text-right text-xs text-muted">Check the file before importing.</p>}
         </CardBody>
       </Card>
     </div>
@@ -591,8 +580,7 @@ function ImportHistory({ reloadKey }: { reloadKey: number }) {
         setPageSize(size);
         setPage(1);
       }}
-      emptyTitle="No imports yet"
-      emptyMessage="When you import leads, each file is listed here with how many rows were added, skipped or had problems."
+      emptyTitle="No imports found"
       minWidthClass="min-w-[900px]"
     />
   );

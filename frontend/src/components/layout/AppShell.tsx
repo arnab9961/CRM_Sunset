@@ -64,9 +64,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="main-content" className="mx-auto w-full max-w-[1440px] px-3 py-4 md:px-6 md:py-6 lg:py-7">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-[1440px] px-4 pb-8 pt-2 text-sm text-muted">
-          Sunset ERP · Foundation step · Demo data is labelled. Settings use the live API.
-        </footer>
       </div>
     </div>
   );

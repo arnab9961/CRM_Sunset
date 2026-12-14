@@ -1,13 +1,9 @@
-# Sunset ERP — Phase 0 foundation
+# Sunset CRM
 
-A single-company real-estate ERP for **Sunset Group**. This phase delivers the
-foundation only: the design system and app shell, authentication, permissions,
-approvals, settings, audit history, and a clear place for the business modules
-that follow.
-
-> **Scope:** the Dashboard is a **DEMO** preview with sample data. CRM, Project,
-> Inventory, Requisition, Accounts, Billing, HRM and Reports are placeholder
-> screens marked “Coming soon”. Their business APIs are not part of Phase 0.
+A single-company real-estate CRM for **Sunset Group**: authentication, permissions,
+approvals, settings and audit history, plus the CRM module. The Dashboard shows live
+CRM data. Later modules (Project, Inventory, Accounts, Billing, HRM) are not in the
+navigation until they are built.
 
 ## Stack
 
@@ -37,7 +33,7 @@ Sunset_CRM/
 │   └── src/
 │       ├── app/             Login, dashboard, settings, placeholders, auth routes
 │       ├── components/      UI primitives, layout, settings screens, brand mark
-│       └── lib/             API client, formatters, types, demo data
+│       └── lib/             API client, formatters, types
 ├── docs/                    Design docs, prompt, generated reference schema
 ├── docker-compose.yml       PostgreSQL + backend + frontend
 └── .env.compose.example     Compose environment template
@@ -148,21 +144,6 @@ starting Uvicorn. For a real deployment, put both services behind HTTPS, set
 `CORS_ORIGINS` to the public frontend origin, and set `NEXT_PUBLIC_API_URL` to
 the public API URL **at build time** (it is inlined into the browser bundle).
 
-## CRM demo data (development only)
-
-After `alembic upgrade head` and `python -m app.seed`, you can load clearly labelled DEMO data
-(6 users, "DEMO Team Alpha", 40 leads, visits, negotiations, one customer):
-
-```bash
-cd backend
-# Windows PowerShell:  $env:DEMO_PASSWORD = "choose-a-password"
-DEMO_PASSWORD="choose-a-password" python -m app.seed_demo
-```
-
-The command refuses to run when `ENVIRONMENT=production`, needs `DEMO_PASSWORD` (no password is stored in
-the repository) and can be run twice safely. Demo logins: `demo.se1@example.com`, `demo.se2@example.com`,
-`demo.se3@example.com`, `demo.tl@example.com`, `demo.cr@example.com`, `demo.crmadmin@example.com`.
-
 ## CRM (Step 2)
 
 The CRM module covers configuration masters, leads, the follow-up workspace, visits, deal negotiation,
@@ -175,12 +156,10 @@ and 15 reports. SMS sending and live Facebook sync are **not connected yet** (se
 cd backend
 .\.venv\Scripts\python.exe -m alembic upgrade head      # CRM tables (migration dea34aa94cb9)
 .\.venv\Scripts\python.exe -m app.seed                   # masters, 17 stages, statuses + mappings, roles (safe to repeat)
-$env:DEMO_PASSWORD = "choose-a-password"                   # PowerShell; bash: DEMO_PASSWORD=... python ...
-.\.venv\Scripts\python.exe -m app.seed_demo              # optional DEMO data, development only
 ```
 
 An older local database that already ran an earlier draft of the CRM migration must be recreated
-(delete `sunset_erp.db*`, then run the three commands above).
+(delete `sunset_erp.db*`, then run the two commands above).
 
 ### Main screens
 
@@ -279,7 +258,7 @@ Implemented: login/refresh/logout/forgot/reset, current user, branches,
 departments, designations, employees, users, roles and permission matrix,
 approval workflows and requests, modules, financial years, settings,
 SMS/print templates, encrypted integrations, notifications, audit logs,
-attachments, import-job history, and the demo dashboard.
+attachments, import-job history, and the dashboard.
 
 Deliberately out of scope: CRM/Project/Inventory/Requisition/Accounts/Billing/
 HRM business screens and APIs, attendance, monthly tracker, live SMS/Facebook

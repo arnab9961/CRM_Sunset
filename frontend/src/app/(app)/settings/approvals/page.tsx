@@ -27,7 +27,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api";
-import { titleCase } from "@/lib/format";
 import type {
   ApprovalWorkflow,
   Page,
@@ -194,10 +193,10 @@ function ApprovalsContent() {
       };
       if (editing) {
         await api.put<ApprovalWorkflow>(`/approvals/workflows/${editing.id}`, payload);
-        success("Approval workflow updated", "The new layers apply to future submissions.");
+        success("Workflow updated");
       } else {
         await api.post<ApprovalWorkflow>("/approvals/workflows", payload);
-        success("Approval workflow added", "Documents of this type will follow these layers.");
+        success("Workflow added");
       }
       setModalOpen(false);
       setReloadKey((current) => current + 1);
@@ -218,7 +217,7 @@ function ApprovalsContent() {
     setDeleting(true);
     try {
       await api.delete(`/approvals/workflows/${deleteTarget.id}`);
-      success("Workflow deleted", "New documents of this type will auto-approve.");
+      success("Workflow deleted");
       setDeleteTarget(null);
       setReloadKey((current) => current + 1);
     } catch (caught) {
@@ -232,7 +231,6 @@ function ApprovalsContent() {
     <>
       <PageHeader
         title="Approval Layers"
-        description="Choose who approves each document type and in what order. A workflow with no layers approves automatically."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Approval Layers" }]}
         actions={
           <>
@@ -251,7 +249,7 @@ function ApprovalsContent() {
       {loadError ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3">
-            <p className="text-sm font-semibold text-danger">We could not load approval workflows.</p>
+            <p className="text-sm font-semibold text-danger">Could not load workflows.</p>
             <p className="text-sm text-muted">{loadError}</p>
             <Button variant="secondary" size="sm" onClick={() => setReloadKey((current) => current + 1)}>
               Try again
@@ -273,8 +271,7 @@ function ApprovalsContent() {
       ) : workflows.length === 0 ? (
         <Card>
           <EmptyState
-            title="No approval workflows yet"
-            message="Documents will auto-approve until a workflow is added."
+            title="No approval workflows found"
             icon={<GitBranch className="h-7 w-7" aria-hidden="true" />}
             action={canEdit ? <Button onClick={openCreate}>Add workflow</Button> : undefined}
           />
@@ -318,9 +315,7 @@ function ApprovalsContent() {
 
                 <div className="mt-3 flex-1">
                   {workflow.steps.length === 0 ? (
-                    <p className="rounded-lg bg-info-soft px-3 py-2.5 text-sm text-info">
-                      No approval layers. Submissions of this type are approved immediately.
-                    </p>
+                    <p className="rounded-lg bg-info-soft px-3 py-2.5 text-sm text-info">No approval layers.</p>
                   ) : (
                     <ol className="space-y-2">
                       {[...workflow.steps]
@@ -367,7 +362,6 @@ function ApprovalsContent() {
       <FormModal
         open={modalOpen}
         title={editing ? "Edit approval workflow" : "Add approval workflow"}
-        description="Each layer is approved in order. Use a role when any person with that role may approve."
         size="lg"
         onClose={() => setModalOpen(false)}
         busy={saving}
@@ -403,20 +397,18 @@ function ApprovalsContent() {
               required
               value={documentType}
               error={fieldErrors.document_type}
-              placeholder="requisition"
-              helper="Lowercase key used by the module. For example requisition or purchase."
+              placeholder="deal_negotiation"
               onChange={(event) => setDocumentType(event.target.value.toLowerCase())}
             />
           </div>
           <Textarea
             label="Description"
             value={description}
-            placeholder="What this workflow approves."
+placeholder="Description"
             onChange={(event) => setDescription(event.target.value)}
           />
           <Checkbox
             label="Active workflow"
-            helper="Inactive workflows are kept but not used for new submissions."
             checked={isActive}
             onChange={(event) => setIsActive(event.target.checked)}
           />
@@ -425,7 +417,6 @@ function ApprovalsContent() {
             <div className="mb-2 flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-ink">Approval layers</h3>
-                <p className="text-sm text-muted">Leave all layers out to auto-approve this document type.</p>
               </div>
               <Button variant="secondary" size="sm" leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={addStep}>
                 Add layer
@@ -434,7 +425,7 @@ function ApprovalsContent() {
 
             {steps.length === 0 ? (
               <p className="rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-info">
-                No layers. Documents of this type will be approved automatically.
+                No layers added.
               </p>
             ) : (
               <ol className="space-y-3">
@@ -484,12 +475,6 @@ function ApprovalsContent() {
             )}
           </div>
 
-          {editing && (
-            <p className="rounded-lg bg-neutralsoft px-3 py-2 text-xs text-muted">
-              The seeded type is {titleCase(editing.document_type)}. Changing the document
-              type creates a different workflow key.
-            </p>
-          )}
         </div>
       </FormModal>
 
@@ -498,7 +483,7 @@ function ApprovalsContent() {
         title="Delete approval workflow?"
         message={
           deleteTarget
-            ? `This removes “${deleteTarget.name}”. Documents of type “${deleteTarget.document_type}” will auto-approve until a new workflow is added.`
+            ? `Delete “${deleteTarget.name}”? Documents of this type will auto-approve.`
             : ""
         }
         loading={deleting}

@@ -102,10 +102,10 @@ function RolesContent() {
       };
       if (editing) {
         await api.put<Role>(`/roles/${editing.id}`, payload);
-        success("Role updated", "The role details have been saved.");
+        success("Role updated");
       } else {
         await api.post<Role>("/roles", payload);
-        success("Role added", "Now choose the permissions for this role.");
+        success("Role added");
       }
       setModalOpen(false);
       setReloadKey((current) => current + 1);
@@ -126,7 +126,7 @@ function RolesContent() {
     setDeleting(true);
     try {
       await api.delete(`/roles/${deleteTarget.id}`);
-      success("Role deleted", "The role has been removed.");
+      success("Role deleted");
       setDeleteTarget(null);
       setReloadKey((current) => current + 1);
     } catch (caught) {
@@ -140,7 +140,6 @@ function RolesContent() {
     <>
       <PageHeader
         title="Roles & Permissions"
-        description="Roles decide what each person can see and change. Open a role to set View All, View, Edit and Delete for every module."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Roles & Permissions" }]}
         actions={
           <>
@@ -159,7 +158,7 @@ function RolesContent() {
       {loadError ? (
         <Card>
           <CardBody className="flex flex-col items-start gap-3">
-            <p className="text-sm font-semibold text-danger">We could not load roles.</p>
+            <p className="text-sm font-semibold text-danger">Could not load roles.</p>
             <p className="text-sm text-muted">{loadError}</p>
             <Button variant="secondary" size="sm" onClick={() => setReloadKey((current) => current + 1)}>
               Try again
@@ -181,8 +180,7 @@ function RolesContent() {
       ) : roles.length === 0 ? (
         <Card>
           <EmptyState
-            title="No roles yet"
-            message="Add a role and choose its permissions."
+            title="No roles found"
             icon={<ShieldCheck className="h-7 w-7" aria-hidden="true" />}
             action={canEdit ? <Button onClick={openCreate}>Add role</Button> : undefined}
           />
@@ -250,11 +248,6 @@ function RolesContent() {
       <FormModal
         open={modalOpen}
         title={editing ? "Edit role" : "Add role"}
-        description={
-          editing
-            ? "Update the role name or description. The permission matrix is changed from the Permissions screen."
-            : "Create a role first, then open its permission matrix."
-        }
         onClose={() => setModalOpen(false)}
         busy={saving}
         footer={
@@ -287,14 +280,13 @@ function RolesContent() {
             required
             value={slug}
             error={fieldErrors.slug}
-            helper="Lowercase letters, numbers and underscores. For example sales_manager."
             placeholder="sales_manager"
             onChange={(event) => setSlug(event.target.value.toLowerCase())}
           />
           <Textarea
             label="Description"
             value={description}
-            placeholder="What this role is responsible for."
+            placeholder="Description"
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
@@ -305,7 +297,7 @@ function RolesContent() {
         title="Delete role?"
         message={
           deleteTarget
-            ? `This will permanently remove the role “${deleteTarget.name}”. Roles assigned to users cannot be deleted.`
+            ? `Delete the role “${deleteTarget.name}”? Roles assigned to users cannot be deleted.`
             : ""
         }
         loading={deleting}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Info, Plus, RefreshCw, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -86,7 +86,6 @@ function Dashboard() {
     <>
       <PageHeader
         title="CRM dashboard"
-        description="Your pipeline at a glance. Every number only counts leads you are allowed to see."
         actions={
           <>
             <Button variant="secondary" leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />} onClick={() => void load()}>
@@ -163,10 +162,7 @@ function Dashboard() {
           </section>
 
           <Card className="mt-5">
-            <CardHeader
-              title="To-do"
-              description="Work waiting for you, today and beyond. These counts do not depend on the date range above."
-            />
+            <CardHeader title="To-do" />
             <Tabs
               ariaLabel="To-do type"
               className="px-2"
@@ -176,27 +172,18 @@ function Dashboard() {
             />
             <CardBody>
               <TodoTiles counts={data.todos[todoTab]} tab={activeTab} />
-              <p className="mt-3 flex items-start gap-2 text-xs text-muted">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Today is everything due today. Missed is anything whose time has already passed (including earlier today). Next is
-                  everything due after today. The number on each tab is how many are missed.
-                  {data.todos.untouched > 0 && (
-                    <>
-                      {" "}
-                      <Link href="/crm/follow-ups?bucket=untouched" className="font-semibold text-primary hover:text-accent">
-                        {formatNumber(data.todos.untouched)} untouched leads
-                      </Link>{" "}
-                      have no activity yet.
-                    </>
-                  )}
-                </span>
-              </p>
+              {data.todos.untouched > 0 && (
+                <p className="mt-3 text-xs text-muted">
+                  <Link href="/crm/follow-ups?bucket=untouched" className="font-semibold text-primary hover:text-accent">
+                    {formatNumber(data.todos.untouched)} untouched leads
+                  </Link>
+                </p>
+              )}
             </CardBody>
           </Card>
 
           <Card className="mt-5">
-            <CardHeader title="Lead stage pipeline" description={`Leads created ${rangeText}, by the stage they are in now. Junk leads are not included.`} />
+            <CardHeader title="Lead stage pipeline" />
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-b-xl bg-border sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {data.stage_cards.map((stage) => (
                 <Link
@@ -243,8 +230,7 @@ function Dashboard() {
               <CardBody>
                 <HorizontalBarChart
                   title="Sales funnel"
-                  subtitle="Leads that reached each stage. A lead counts for a stage if it is there now or ever was in it or a later stage."
-                  emptyText="No leads in this range have entered the funnel yet."
+                  emptyText="No funnel data."
                   data={data.funnel.stages.map((item, index) => ({
                     label: item.stage,
                     value: item.reached,
@@ -260,7 +246,7 @@ function Dashboard() {
                     ]
                       .filter(Boolean)
                       .join(", ")}
-                    . The percentage is the share of the previous stage.{" "}
+                    .{" "}
                     <Link href="/crm/reports/funnel" className="font-semibold text-primary hover:text-accent">
                       Full funnel report
                     </Link>
@@ -270,12 +256,9 @@ function Dashboard() {
             </Card>
 
             <Card>
-              <CardHeader
-                title="Top performers"
-                description="Sales and conversions made in the date range, then activity logged."
-              />
+              <CardHeader title="Top performers" />
               {data.top_performers.length === 0 ? (
-                <EmptyState title="No results yet" message="Sales, conversions and follow-ups will rank your team here." />
+                <EmptyState title="No results yet" />
               ) : (
                 <ol className="divide-y divide-border">
                   {data.top_performers.map((person, index) => (
@@ -396,7 +379,7 @@ function CrmCalendar({ initial, today }: { initial: { month: string; days: CrmCa
     <Card className="mt-5">
       <CardHeader
         title="Activity calendar"
-        description="Follow-ups (F), calls (C) and visits (V) planned for each day."
+        description="F follow-up · C call · V visit"
         action={
           <div className="flex items-center gap-1">
             <button
@@ -422,7 +405,7 @@ function CrmCalendar({ initial, today }: { initial: { month: string; days: CrmCa
       <CardBody className={cn("p-2 md:p-4", loading && "opacity-60")}>
         {error && <p className="mb-2 text-sm text-danger">{error}</p>}
         {days.length === 0 && !loading && (
-          <p className="mb-3 rounded-lg bg-neutralsoft px-3 py-2 text-sm text-muted">Nothing is scheduled this month.</p>
+          <p className="mb-3 rounded-lg bg-neutralsoft px-3 py-2 text-sm text-muted">Nothing scheduled this month.</p>
         )}
         <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted">
           {WEEKDAYS.map((day) => (

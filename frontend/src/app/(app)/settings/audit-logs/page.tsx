@@ -110,7 +110,6 @@ export default function AuditLogsPage() {
     <PermissionGate group="audit_logs">
       <ResourcePage<AuditLog>
         title="Audit Log"
-        description="A read-only history of sign-ins and changes. Newest entries appear first."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Audit Log" }]}
         endpoint="audit-logs"
         permissionGroup="audit_logs"
@@ -119,8 +118,7 @@ export default function AuditLogsPage() {
         fields={[]}
         filters={filters}
         searchPlaceholder="Search action, record type or record ID…"
-        emptyTitle="No audit entries yet"
-        emptyMessage="Sign-ins and changes will appear here as your team uses the system."
+        emptyTitle="No audit entries found"
         defaultSort="created_at"
         defaultOrder="desc"
         readOnly

@@ -81,7 +81,7 @@ export default function NotificationsPage() {
     try {
       await api.post("/notifications/read-all");
       setUnread(0);
-      success("All caught up", "Every notification is marked as read.");
+      success("All notifications marked as read");
       setTab("all");
       await load();
     } catch {
@@ -95,7 +95,6 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         title="Notifications"
-        description="In-app alerts for your account. Email and SMS delivery are not connected yet."
         breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "Notifications" }]}
         actions={
           <>
@@ -150,12 +149,7 @@ export default function NotificationsPage() {
           </CardBody>
         ) : notifications.length === 0 ? (
           <EmptyState
-            title={tab === "unread" ? "No unread notifications" : "No notifications yet"}
-            message={
-              tab === "unread"
-                ? "You have read everything. New alerts will appear here."
-                : "Welcome messages, approval updates and reminders will appear here."
-            }
+            title={tab === "unread" ? "No unread notifications" : "No notifications"}
             icon={tab === "unread" ? <CheckCheck className="h-7 w-7" aria-hidden="true" /> : <Inbox className="h-7 w-7" aria-hidden="true" />}
           />
         ) : (
@@ -214,8 +208,7 @@ export default function NotificationsPage() {
 
         {!loading && !error && total > notifications.length && (
           <div className="border-t border-border px-4 py-3 text-sm text-muted md:px-5">
-            Showing the latest {notifications.length} of {total} notifications. Older
-            notifications remain stored and will appear as newer ones are cleared.
+            Showing {notifications.length} of {total} notifications.
           </div>
         )}
       </Card>
