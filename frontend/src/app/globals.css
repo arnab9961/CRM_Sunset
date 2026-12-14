@@ -47,6 +47,37 @@
     color: var(--color-text);
   }
 
+  /* Slim, rounded scrollbars with no arrow buttons (Chrome, Edge, Safari). */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #c4c9d1;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #98a2b3;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.7;
@@ -58,6 +89,15 @@
     background-image: linear-gradient(155deg, #12355b 0%, #12355b 55%, #0e2a47 100%);
   }
 
+  /* Faint light scrollbar on the navy sidebar. */
+  .scrollbar-dark::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+  }
+
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
@@ -66,10 +106,6 @@
     @apply animate-pulse rounded-md bg-neutralsoft;
   }
 
-  .table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border) transparent;
-  }
 
   .table-scroll::-webkit-scrollbar {
     height: 8px;
@@ -90,5 +126,18 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Firefox has no ::-webkit-scrollbar; the standard properties give it the same slim look.
+   They are kept out of Chrome, where they would switch off the custom style above. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c4c9d1 transparent;
+  }
+
+  .scrollbar-dark {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   }
 }
