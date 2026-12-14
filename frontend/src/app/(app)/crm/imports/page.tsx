@@ -433,7 +433,7 @@ function FairImport({ onDone }: { onDone: () => void }) {
         <CardHeader title="How the file name works" />
         <CardBody className="space-y-3 text-sm text-muted">
           <p>
-            File name starts with the employee code, for example <strong className="text-ink">20260001_lead-fair.csv</strong>.
+            File name starts with the Job ID, for example <strong className="text-ink">20260001_lead-fair.csv</strong>.
           </p>
           <p>
             Required columns: <strong className="text-ink">Name</strong> and <strong className="text-ink">Mobile</strong>.

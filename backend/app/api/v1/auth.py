@@ -19,6 +19,7 @@ from app.core.security import (
     reset_expiry,
     verify_password,
 )
+from app.services.employees import find_employee_by_code
 from app.models import PasswordResetToken, RefreshToken, User
 from app.schemas.auth import (
     ForgotPasswordRequest,
@@ -58,10 +59,13 @@ def _issue_tokens(db: Session, user: User, request: Request) -> TokenResponse:
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
-    email = str(payload.email).strip().lower()
-    user = db.scalar(select(User).where(User.email == email))
-
-    generic_error = AppError(401, "Email or password is incorrect.", "invalid_credentials")
+    generic_error = AppError(401, "Job ID or password is incorrect.", "invalid_credentials")
+    employee = find_employee_by_code(db, payload.job_id)
+    if employee is None:
+        raise generic_error
+    accounts = db.scalars(select(User).where(User.employee_id == employee.id)).all()
+    # An employee has at most one active login; older inactive ones only explain a refusal.
+    user = next((account for account in accounts if account.status == "active"), accounts[0] if accounts else None)
     if user is None:
         raise generic_error
     if user.status != "active":

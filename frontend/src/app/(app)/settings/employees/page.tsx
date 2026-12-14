@@ -3,6 +3,7 @@
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { ResourcePage, type ResourceField } from "@/components/settings/ResourcePage";
 import type { DataColumn } from "@/components/ui/DataTable";
+import { SalesTargetsInput, validateSalesTargets } from "@/components/settings/SalesTargetsInput";
 import { booleanBadge } from "@/components/ui/StatusBadge";
 import { formatDate, formatMoney, formatPhone } from "@/lib/format";
 import type { Employee } from "@/lib/types";
@@ -11,10 +12,11 @@ import { useLookup } from "@/lib/use-lookup";
 const fields: ResourceField[] = [
   {
     name: "employee_code",
-    label: "Employee ID",
+    label: "Job ID",
     type: "text",
     required: true,
-    placeholder: "EMP-001",
+    placeholder: "20260001",
+    helper: "Used to sign in.",
     section: "Identity",
   },
   { name: "full_name", label: "Full name", type: "text", required: true, placeholder: "Employee full name", section: "Identity" },
@@ -63,6 +65,35 @@ const fields: ResourceField[] = [
     step: 1,
     defaultValue: 0,
     section: "Job",
+  },
+  {
+    name: "total_experience_years",
+    label: "Total experience (years)",
+    type: "number",
+    min: 0,
+    max: 70,
+    step: 0.5,
+    placeholder: "e.g. 8",
+    section: "Experience",
+  },
+  {
+    name: "real_estate_experience_years",
+    label: "Real estate experience (years)",
+    type: "number",
+    min: 0,
+    max: 70,
+    step: 0.5,
+    placeholder: "e.g. 4",
+    section: "Experience",
+  },
+  {
+    name: "sales_targets",
+    label: "Sales targets",
+    type: "custom",
+    colSpan: 2,
+    section: "Sales targets",
+    validate: (value) => validateSalesTargets(value),
+    render: ({ value, onChange, error }) => <SalesTargetsInput value={value} onChange={onChange} error={error} />,
   },
   { name: "date_of_birth", label: "Date of birth", type: "date", section: "Personal" },
   {
@@ -126,6 +157,36 @@ export default function EmployeesPage() {
       render: (row) => (row.branch_id ? branches[row.branch_id] ?? "—" : "—"),
     },
     { key: "phone", header: "Mobile", render: (row) => formatPhone(row.phone) },
+    {
+      key: "real_estate_experience_years",
+      header: "Experience",
+      render: (row) =>
+        row.total_experience_years == null && row.real_estate_experience_years == null ? (
+          "—"
+        ) : (
+          <div>
+            <p className="text-ink">{row.total_experience_years ?? 0} yrs total</p>
+            <p className="text-xs text-muted">{row.real_estate_experience_years ?? 0} yrs real estate</p>
+          </div>
+        ),
+    },
+    {
+      key: "sales_targets",
+      header: `Target ${new Date().getFullYear()}`,
+      className: "text-right",
+      headerClassName: "text-right",
+      render: (row) => {
+        const current = row.sales_targets?.find((item) => item.year === new Date().getFullYear());
+        return current ? (
+          <div>
+            <p className="text-ink">{formatMoney(current.target_amount)}</p>
+            <p className="text-xs text-muted">{formatMoney(current.collection_amount)} collected</p>
+          </div>
+        ) : (
+          "—"
+        );
+      },
+    },
     { key: "basic_salary", header: "Basic salary", className: "text-right", headerClassName: "text-right", render: (row) => formatMoney(row.basic_salary) },
     { key: "status", header: "Status", render: (row) => booleanBadge(row.status === "active", "Active", "Inactive") },
     { key: "joining_date", header: "Joined", render: (row) => formatDate(row.joining_date) },
@@ -141,12 +202,12 @@ export default function EmployeesPage() {
         itemLabel="Employee"
         columns={columns}
         fields={fields}
-        searchPlaceholder="Search by name, employee ID, phone or email…"
+        searchPlaceholder="Search by name, Job ID, phone or email…"
         emptyTitle="No employees found"
         rowLabel={(row) => row.full_name}
         defaultSort="full_name"
         defaultOrder="asc"
-        minWidthClass="min-w-[900px]"
+        minWidthClass="min-w-[1100px]"
       />
     </PermissionGate>
   );

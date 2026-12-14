@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail } from "lucide-react";
+import { IdCard } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -13,7 +13,7 @@ import { ApiError } from "@/lib/api";
 export function LoginForm({ nextPath }: { nextPath?: string }) {
   const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [jobId, setJobId] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,8 +29,8 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     setError(null);
     setFieldErrors({});
 
-    if (!email.trim()) {
-      setFieldErrors({ email: "Please enter your email address." });
+    if (!jobId.trim()) {
+      setFieldErrors({ job_id: "Please enter your Job ID." });
       return;
     }
     if (!password) {
@@ -40,7 +40,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
     setLoading(true);
     try {
-      await login(email.trim(), password);
+      await login(jobId.trim(), password);
       router.replace(safeNext);
       router.refresh();
     } catch (caught) {
@@ -106,16 +106,19 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
 
           <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
             <Input
-              label="Email"
-              type="email"
-              autoComplete="email"
+              label="Job ID"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="e.g. 20260001"
               autoFocus
-              value={email}
-              error={fieldErrors.email}
-              leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
+              value={jobId}
+              error={fieldErrors.job_id}
+              leftIcon={<IdCard className="h-4 w-4" aria-hidden="true" />}
               onChange={(event) => {
-                setEmail(event.target.value);
-                setFieldErrors((current) => ({ ...current, email: "" }));
+                setJobId(event.target.value);
+                setFieldErrors((current) => ({ ...current, job_id: "" }));
               }}
             />
 

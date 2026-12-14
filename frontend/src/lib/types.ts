@@ -72,6 +72,9 @@ export interface Employee {
   gender: string | null;
   address: string | null;
   basic_salary: number;
+  total_experience_years: number | null;
+  real_estate_experience_years: number | null;
+  sales_targets: { year: number; target_amount: number; collection_amount: number }[];
   status: string;
   created_at: string;
 }
@@ -83,6 +86,7 @@ export interface User {
   role_id: string;
   branch_id: string | null;
   employee_id: string | null;
+  job_id: string | null;
   status: string;
   last_login_at: string | null;
   created_at: string;

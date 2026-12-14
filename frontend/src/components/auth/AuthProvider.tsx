@@ -16,7 +16,7 @@ import type { PermissionAction, UserMe } from "@/lib/types";
 interface AuthContextValue {
   user: UserMe | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<UserMe>;
+  login: (jobId: string, password: string) => Promise<UserMe>;
   logout: () => Promise<void>;
   can: (group: string, action: PermissionAction) => boolean;
   refreshUser: () => Promise<void>;
@@ -66,13 +66,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, [bootstrap]);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (jobId: string, password: string) => {
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
       cache: "no-store",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ job_id: jobId, password }),
     });
     const data = (await response.json()) as AuthResponse & {
       errors?: { field: string; message: string }[];

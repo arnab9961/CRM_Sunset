@@ -81,6 +81,12 @@ class DesignationOut(ORMModel):
 # --------------------------------------------------------------------------- #
 # Employees
 # --------------------------------------------------------------------------- #
+class SalesTargetIn(BaseModel):
+    year: int = Field(ge=2000, le=2100)
+    target_amount: float = Field(default=0, ge=0)
+    collection_amount: float = Field(default=0, ge=0)
+
+
 class EmployeePayload(BaseModel):
     employee_code: str = Field(min_length=2, max_length=30)
     full_name: str = Field(min_length=2, max_length=150)
@@ -94,12 +100,33 @@ class EmployeePayload(BaseModel):
     gender: str | None = Field(default=None, max_length=20)
     address: str | None = None
     basic_salary: float = Field(default=0, ge=0)
+    total_experience_years: float | None = Field(default=None, ge=0, le=70)
+    real_estate_experience_years: float | None = Field(default=None, ge=0, le=70)
+    # None leaves the yearly targets as they are; a list replaces them.
+    sales_targets: list[SalesTargetIn] | None = None
     status: str = Field(default="active", pattern="^(active|inactive)$")
+
+    @field_validator("sales_targets")
+    @classmethod
+    def _one_row_per_year(cls, rows: list[SalesTargetIn] | None) -> list[SalesTargetIn] | None:
+        if rows is None:
+            return None
+        years = [row.year for row in rows]
+        duplicates = sorted({year for year in years if years.count(year) > 1})
+        if duplicates:
+            raise ValueError(f"Each year can appear only once ({', '.join(map(str, duplicates))}).")
+        return rows
 
     @field_validator("phone")
     @classmethod
     def validate_phone(cls, value: str | None) -> str | None:
         return clean_bd_mobile(value)
+
+
+class SalesTargetOut(ORMModel):
+    year: int
+    target_amount: float
+    collection_amount: float
 
 
 class EmployeeOut(ORMModel):
@@ -116,6 +143,9 @@ class EmployeeOut(ORMModel):
     gender: str | None
     address: str | None
     basic_salary: float
+    total_experience_years: float | None = None
+    real_estate_experience_years: float | None = None
+    sales_targets: list[SalesTargetOut] = []
     status: str
     created_at: datetime
     updated_at: datetime
@@ -205,6 +235,7 @@ class UserOut(ORMModel):
     role_id: str
     branch_id: str | None
     employee_id: str | None
+    job_id: str | None = None
     status: str
     last_login_at: datetime | None
     created_at: datetime

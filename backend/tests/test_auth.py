@@ -1,4 +1,4 @@
-from tests.conftest import auth_headers, create_user_with_permissions, login
+from tests.conftest import auth_headers, create_user_with_permissions, job_id_for, login
 
 
 def test_login_me_refresh_rotation_and_logout(client):
@@ -43,7 +43,7 @@ def test_forgot_and_reset_password(client):
     assert reset.status_code == 200, reset.text
 
     assert client.post(
-        "/api/v1/auth/login", json={"email": "admin@example.com", "password": "AdminDemo2026"}
+        "/api/v1/auth/login", json={"job_id": "ADMIN", "password": "AdminDemo2026"}
     ).status_code == 401
     assert login(client, password="NewPassword123")["access_token"]
 
@@ -65,12 +65,12 @@ def test_login_throttling_after_repeated_failures(client, db):
     for _ in range(5):
         response = client.post(
             "/api/v1/auth/login",
-            json={"email": "throttle@example.com", "password": "WrongPass123"},
+            json={"job_id": job_id_for("throttle@example.com"), "password": "WrongPass123"},
         )
         assert response.status_code in (401, 429)
     locked = client.post(
         "/api/v1/auth/login",
-        json={"email": "throttle@example.com", "password": "TestPass123"},
+        json={"job_id": job_id_for("throttle@example.com"), "password": "TestPass123"},
     )
     assert locked.status_code == 429
     assert locked.json()["code"] == "account_locked"
@@ -83,7 +83,7 @@ def test_inactive_account_cannot_login(client, db):
     user.status = "inactive"
     db.commit()
     response = client.post(
-        "/api/v1/auth/login", json={"email": "inactive@example.com", "password": "TestPass123"}
+        "/api/v1/auth/login", json={"job_id": job_id_for("inactive@example.com"), "password": "TestPass123"}
     )
     assert response.status_code == 403
 
@@ -92,3 +92,19 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["database"] == "ok"
+
+
+def test_login_uses_job_id_not_email(client):
+    by_email = client.post("/api/v1/auth/login", json={"job_id": "admin@example.com", "password": "AdminDemo2026"})
+    assert by_email.status_code == 401
+    assert by_email.json()["detail"] == "Job ID or password is incorrect."
+
+    # Job IDs ignore case and surrounding spaces.
+    by_job_id = client.post("/api/v1/auth/login", json={"job_id": " admin ", "password": "AdminDemo2026"})
+    assert by_job_id.status_code == 200, by_job_id.text
+    assert by_job_id.json()["user"]["email"] == "admin@example.com"
+
+    wrong = client.post("/api/v1/auth/login", json={"job_id": "ADMIN", "password": "nope"})
+    assert wrong.status_code == 401
+    unknown = client.post("/api/v1/auth/login", json={"job_id": "NOBODY", "password": "AdminDemo2026"})
+    assert unknown.status_code == 401

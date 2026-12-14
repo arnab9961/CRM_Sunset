@@ -271,7 +271,7 @@ def test_fair_csv_rejects_unknown_inactive_and_badly_named_files(client, db):
     assert "20260001" in inactive.json()["detail"] and "not active" in inactive.json()["detail"]
 
     no_code = client.post(f"{API}/imports/fair", headers=headers, files={"file": ("leadfair.csv", csv_bytes, "text/csv")})
-    assert no_code.status_code == 422 and "employee code" in no_code.json()["detail"]
+    assert no_code.status_code == 422 and "Job ID" in no_code.json()["detail"]
     not_csv = client.post(
         f"{API}/imports/fair", headers=headers, files={"file": ("20260001_x.xlsx", _xlsx([]), XLSX)}
     )

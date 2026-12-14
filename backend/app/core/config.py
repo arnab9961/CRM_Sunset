@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     admin_email: str | None = None
     admin_password: str | None = None
     admin_name: str = "System Administrator"
+    # Job ID the admin signs in with (users sign in with a Job ID, not an email).
+    admin_job_id: str = "ADMIN"
 
     cors_origins: str = "http://localhost:3000"
     upload_dir: str = "./uploads"

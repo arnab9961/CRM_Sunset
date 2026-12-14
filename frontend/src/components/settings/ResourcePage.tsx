@@ -29,7 +29,9 @@ export type ResourceFieldType =
   | "date"
   | "select"
   | "textarea"
-  | "checkbox";
+  | "checkbox"
+  /** Rendered by the field's own `render` function (e.g. a small table of rows). */
+  | "custom";
 
 export interface ResourceField {
   name: string;
@@ -54,6 +56,7 @@ export interface ResourceField {
   section?: string;
   /** Shown and sent only when adding a record, not when editing one. */
   createOnly?: boolean;
+  render?: (props: { value: unknown; onChange: (value: unknown) => void; error?: string }) => ReactNode;
   validate?: (value: unknown, form: Record<string, unknown>) => string | null;
 }
 
@@ -553,7 +556,13 @@ export function ResourcePage<T extends { id: string }>({
                   };
                   return (
                     <div key={field.name} className={cn(field.colSpan === 2 && "md:col-span-2")}>
-                      {field.type === "textarea" ? (
+                      {field.type === "custom" ? (
+                        field.render?.({
+                          value,
+                          onChange: (next) => setValue(field.name, next),
+                          error: fieldErrors[field.name],
+                        })
+                      ) : field.type === "textarea" ? (
                         <Textarea
                           {...shared}
                           placeholder={field.placeholder}

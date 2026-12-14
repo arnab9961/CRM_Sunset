@@ -12,13 +12,13 @@ from app.api.utils import (
     sort_statement,
 )
 from app.core.audit import model_to_dict, record_audit
-from app.core.clock import local_today
 from app.core.database import get_db, now_utc
 from app.core.errors import AppError
 from app.core.permissions import can_view_all
 from app.core.security import hash_password
 from app.models import Branch, Employee, Role, User
 from app.schemas.common import Page
+from app.services.employees import find_employee_by_code, next_employee_code
 from app.schemas.core import MessageResponse, UserCreate, UserOption, UserOut, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -47,23 +47,15 @@ def _validate_refs(
             raise AppError(409, "This employee already has a login account.", "employee_has_user")
 
 
-def _next_employee_code(db: Session) -> str:
-    """Next free code in the YYYYNNNN style (20260001, 20260002, ...)."""
-    year = str(local_today(db).year)
-    codes = db.scalars(select(Employee.employee_code).where(Employee.employee_code.like(f"{year}%"))).all()
-    numbers = [int(code[4:]) for code in codes if len(code) == 8 and code[4:].isdigit()]
-    return f"{year}{(max(numbers, default=0) + 1):04d}"
-
-
 def _employee_for_new_user(db: Session, payload: UserCreate, actor_id: str) -> Employee:
     """Use the employee with the given code if it is free, otherwise create one for this user."""
     if payload.employee_code:
-        found = db.scalar(select(Employee).where(Employee.employee_code == payload.employee_code))
+        found = find_employee_by_code(db, payload.employee_code)
         if found is not None:
             _validate_refs(db, payload.role_id, payload.branch_id, found.id)
             return found
     employee = Employee(
-        employee_code=payload.employee_code or _next_employee_code(db),
+        employee_code=payload.employee_code or next_employee_code(db),
         full_name=payload.name,
         email=str(payload.email).strip().lower(),
         branch_id=payload.branch_id,
@@ -166,6 +158,12 @@ def update_user(
     current_user: User = Depends(require_permission(GROUP, "edit")),
 ):
     account = get_or_404(db, User, user_id, "User")
+    if not payload.employee_id:
+        raise AppError(
+            422,
+            "Choose the user's linked employee. Users sign in with that employee's Job ID.",
+            "employee_required",
+        )
     _validate_refs(db, payload.role_id, payload.branch_id, payload.employee_id, account.id)
     if account.id == current_user.id and payload.status != "active":
         raise AppError(422, "You cannot deactivate your own account.", "cannot_deactivate_self")

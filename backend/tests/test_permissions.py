@@ -43,12 +43,14 @@ def test_view_is_own_records_and_view_all_is_everything(client, db):
     db.commit()
 
     headers = auth_headers(login(client, "hrm.viewer@example.com", "TestPass123"))
-    own = client.get("/api/v1/employees", headers=headers).json()
+    # Only the two DEMO rows: signing in also gives each user an employee record (their Job ID).
+    demo = {"search": "DEMO-"}
+    own = client.get("/api/v1/employees", headers=headers, params=demo).json()
     assert own["total"] == 1
     assert own["items"][0]["employee_code"] == "DEMO-001"
 
     admin_headers = auth_headers(login(client))
-    everything = client.get("/api/v1/employees", headers=admin_headers).json()
+    everything = client.get("/api/v1/employees", headers=admin_headers, params=demo).json()
     assert everything["total"] == 2
 
     # Grant View All to the same role and the scoped user now sees both rows.
@@ -66,7 +68,7 @@ def test_view_is_own_records_and_view_all_is_everything(client, db):
     permission.view_all = True
     db.commit()
 
-    elevated = client.get("/api/v1/employees", headers=headers).json()
+    elevated = client.get("/api/v1/employees", headers=headers, params=demo).json()
     assert elevated["total"] == 2
 
 

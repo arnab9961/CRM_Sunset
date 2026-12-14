@@ -56,8 +56,22 @@ def client():
         yield test_client
 
 
+def job_id_for(email: str) -> str:
+    """Job ID of the user with this email, giving the user one first if it has none."""
+    from app.services.employees import create_employee_for_user
+
+    with SessionLocal() as session:
+        user = session.scalar(select(User).where(User.email == email.strip().lower()))
+        assert user is not None, f"No user with email {email}"
+        if user.employee is None:
+            create_employee_for_user(session, user)
+            session.commit()
+            session.refresh(user)
+        return user.employee.employee_code
+
+
 def login(client: TestClient, email: str = "admin@example.com", password: str = "AdminDemo2026"):
-    response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    response = client.post("/api/v1/auth/login", json={"job_id": job_id_for(email), "password": password})
     assert response.status_code == 200, response.text
     return response.json()
 

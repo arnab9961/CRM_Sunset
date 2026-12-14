@@ -52,17 +52,17 @@ const fields: ResourceField[] = [
     label: "Linked employee",
     type: "select",
     optionsFrom: { endpoint: "/employees", labelKey: "full_name", emptyLabel: "No linked employee" },
-    helper: "When adding a user, leave this empty to create the employee automatically.",
+    helper: "The user signs in with this employee's Job ID. When adding a user, leave it empty to create one.",
     section: "Employee",
   },
   {
     name: "employee_code",
-    label: "Employee code",
+    label: "Job ID",
     type: "text",
     omitIfBlank: true,
     createOnly: true,
     placeholder: "Automatic",
-    helper: "Leave blank for the next code, e.g. 20260001.",
+    helper: "Used to sign in. Leave blank for the next number, e.g. 20260001.",
     section: "Employee",
   },
 ];
@@ -96,8 +96,16 @@ export default function UsersPage() {
     },
     {
       key: "employee_id",
-      header: "Employee",
-      render: (row) => (row.employee_id ? employees[row.employee_id] ?? "—" : "—"),
+      header: "Job ID",
+      render: (row) =>
+        row.job_id ? (
+          <div>
+            <p className="font-semibold text-ink">{row.job_id}</p>
+            <p className="text-xs text-muted">{row.employee_id ? employees[row.employee_id] ?? "" : ""}</p>
+          </div>
+        ) : (
+          "—"
+        ),
     },
     { key: "status", header: "Status", render: (row) => booleanBadge(row.status === "active", "Active", "Inactive") },
     { key: "last_login_at", header: "Last sign-in", sortable: true, render: (row) => (row.last_login_at ? formatDateTime(row.last_login_at) : "Never") },

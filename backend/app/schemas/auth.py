@@ -6,7 +6,7 @@ from app.schemas.common import ORMModel
 
 
 class LoginRequest(ORMModel):
-    email: EmailStr
+    job_id: str = Field(min_length=1, max_length=30)
     password: str = Field(min_length=1, max_length=128)
 
 

@@ -15,7 +15,7 @@ from app.core.audit import model_to_dict, record_audit
 from app.core.database import get_db
 from app.core.errors import AppError
 from app.core.permissions import scoped_query
-from app.models import Branch, Department, Designation, Employee, User
+from app.models import Branch, Department, Designation, Employee, EmployeeSalesTarget, User
 from app.schemas.common import Page
 from app.schemas.core import EmployeeOut, EmployeePayload, MessageResponse
 
@@ -66,6 +66,39 @@ def list_employees(
     return page_dict(items, total, page, page_size)
 
 
+def _employee_values(payload: EmployeePayload) -> dict:
+    values = payload.model_dump(exclude={"sales_targets"})
+    values["employee_code"] = values["employee_code"].strip()
+    return values
+
+
+def _apply_sales_targets(employee: Employee, payload: EmployeePayload, actor_id: str) -> None:
+    """Replace the yearly rows when the form sends them; keep them when it sends nothing."""
+    if payload.sales_targets is None:
+        return
+    current = {row.year: row for row in employee.sales_targets}
+    wanted = {row.year: row for row in payload.sales_targets}
+    for year, row in current.items():
+        if year not in wanted:
+            employee.sales_targets.remove(row)
+    for year, row in wanted.items():
+        existing = current.get(year)
+        if existing is None:
+            employee.sales_targets.append(
+                EmployeeSalesTarget(
+                    year=year,
+                    target_amount=row.target_amount,
+                    collection_amount=row.collection_amount,
+                    created_by=actor_id,
+                    updated_by=actor_id,
+                )
+            )
+        else:
+            existing.target_amount = row.target_amount
+            existing.collection_amount = row.collection_amount
+            existing.updated_by = actor_id
+
+
 @router.post("", response_model=EmployeeOut, status_code=201)
 def create_employee(
     payload: EmployeePayload,
@@ -74,7 +107,8 @@ def create_employee(
     user: User = Depends(require_permission(GROUP, "edit")),
 ):
     _validate_refs(db, payload)
-    employee = Employee(**payload.model_dump(), created_by=user.id, updated_by=user.id)
+    employee = Employee(**_employee_values(payload), created_by=user.id, updated_by=user.id)
+    _apply_sales_targets(employee, payload, user.id)
     db.add(employee)
     try:
         db.flush()
@@ -83,10 +117,10 @@ def create_employee(
         from sqlalchemy.exc import IntegrityError
 
         if isinstance(exc, IntegrityError):
-            raise AppError(409, "An employee with this employee ID already exists.", "duplicate_record") from exc
+            raise AppError(409, "An employee with this Job ID already exists.", "duplicate_record") from exc
         raise
     record_audit(db, user.id, "create", "employee", employee.id, new_values=payload.model_dump(), request=request)
-    commit_or_conflict(db, "An employee with this employee ID already exists.")
+    commit_or_conflict(db, "An employee with this Job ID already exists.")
     db.refresh(employee)
     return employee
 
@@ -102,11 +136,12 @@ def update_employee(
     _validate_refs(db, payload)
     employee = get_or_404(db, Employee, employee_id, "Employee")
     old = model_to_dict(employee)
-    for field, value in payload.model_dump().items():
+    for field, value in _employee_values(payload).items():
         setattr(employee, field, value)
+    _apply_sales_targets(employee, payload, user.id)
     employee.updated_by = user.id
     record_audit(db, user.id, "update", "employee", employee.id, old_values=old, new_values=payload.model_dump(), request=request)
-    commit_or_conflict(db, "Another employee already uses this employee ID.")
+    commit_or_conflict(db, "Another employee already uses this Job ID.")
     db.refresh(employee)
     return employee
 

@@ -360,6 +360,34 @@ def _remove_non_crm_setup(session: Session) -> None:
     session.flush()
 
 
+def _give_every_user_a_job_id(session: Session, admin: User | None) -> int:
+    """Users sign in with their employee's Job ID, so every user needs a linked employee.
+
+    The admin gets ADMIN_JOB_ID (default ADMIN); everyone else gets the next YYYYNNNN code.
+    Existing links are never changed.
+    """
+    from app.services.employees import create_employee_for_user, find_employee_by_code
+
+    added = 0
+    for user in session.scalars(select(User).where(User.employee_id.is_(None)).order_by(User.created_at)).all():
+        code = None
+        if admin is not None and user.id == admin.id:
+            wanted = (settings.admin_job_id or "ADMIN").strip()
+            existing = find_employee_by_code(session, wanted)
+            linked = existing and session.scalar(select(User.id).where(User.employee_id == existing.id))
+            if existing is not None and not linked:
+                user.employee_id = existing.id
+                added += 1
+                continue
+            if existing is None:
+                code = wanted
+        create_employee_for_user(session, user, code=code)
+        added += 1
+    if added:
+        session.flush()
+    return added
+
+
 def seed(db: Session | None = None) -> dict:
     owns_session = db is None
     session = db or SessionLocal()
@@ -583,6 +611,8 @@ def seed(db: Session | None = None) -> dict:
                 )
         else:
             print("ADMIN_EMAIL / ADMIN_PASSWORD not set - no admin account was created.")
+
+        job_ids_added = _give_every_user_a_job_id(session, admin)
 
         session.commit()
         summary = {

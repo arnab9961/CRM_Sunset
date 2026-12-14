@@ -91,11 +91,35 @@ class Employee(Base, TimestampMixin):
     gender: Mapped[str | None] = mapped_column(String(20))
     address: Mapped[str | None] = mapped_column(Text)
     basic_salary: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=0, nullable=False)
+    total_experience_years: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    real_estate_experience_years: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
     status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
 
     department: Mapped[Department | None] = relationship()
     designation: Mapped[Designation | None] = relationship()
     branch: Mapped[Branch | None] = relationship()
+    sales_targets: Mapped[list["EmployeeSalesTarget"]] = relationship(
+        back_populates="employee",
+        cascade="all, delete-orphan",
+        order_by="EmployeeSalesTarget.year.desc()",
+    )
+
+
+class EmployeeSalesTarget(Base, TimestampMixin):
+    """Yearly sales target and sales collection of one employee (amounts in BDT)."""
+
+    __tablename__ = "employee_sales_targets"
+    __table_args__ = (UniqueConstraint("employee_id", "year", name="uq_employee_sales_target_year"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    employee_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("employees.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    target_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2), default=0, nullable=False)
+    collection_amount: Mapped[Decimal] = mapped_column(Numeric(16, 2), default=0, nullable=False)
+
+    employee: Mapped[Employee] = relationship(back_populates="sales_targets")
 
 
 class Role(Base, TimestampMixin):
@@ -135,6 +159,11 @@ class User(Base, TimestampMixin):
 
     role: Mapped[Role] = relationship()
     employee: Mapped[Employee | None] = relationship()
+
+    @property
+    def job_id(self) -> str | None:
+        """The linked employee's code; users sign in with it."""
+        return self.employee.employee_code if self.employee else None
     branch: Mapped[Branch | None] = relationship()
 
 

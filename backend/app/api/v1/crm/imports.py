@@ -566,7 +566,7 @@ def _fair_executive(db: Session, filename: str) -> tuple[Employee, User, str]:
     if "_" not in base or not base.split("_", 1)[0].strip():
         raise AppError(
             422,
-            "The file name must start with the executive's employee code and an underscore, "
+            "The file name must start with the executive's Job ID and an underscore, "
             "for example 20260001_lead-fair.csv.",
             "executive_code_missing",
         )

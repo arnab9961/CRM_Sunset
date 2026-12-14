@@ -110,3 +110,82 @@ def test_editing_a_linked_user_keeps_the_link(client, db):
     assert updated.json()["employee_id"] == created["employee_id"]
     db.expire_all()
     assert db.get(User, created["id"]).name == "Edited Person"
+
+
+def test_seed_gives_admin_and_older_users_a_job_id(client, db):
+    from app.core.security import hash_password
+    from app.seed import seed
+
+    admin = db.scalar(select(User).where(User.email == "admin@example.com"))
+    assert admin.employee is not None and admin.employee.employee_code == "ADMIN"
+
+    role = db.scalar(select(User.role_id).where(User.id == admin.id))
+    older = User(name="Older User", email="older@example.com", password_hash=hash_password("TestPass123"), role_id=role)
+    db.add(older)
+    db.commit()
+    assert older.employee_id is None
+
+    seed(db)
+    db.expire_all()
+    older = db.get(User, older.id)
+    assert older.employee is not None
+    assert older.employee.full_name == "Older User"
+    assert older.employee.employee_code == f"{local_today(db).year}0001"
+
+    signed_in = client.post(
+        "/api/v1/auth/login", json={"job_id": older.employee.employee_code, "password": "TestPass123"}
+    )
+    assert signed_in.status_code == 200, signed_in.text
+
+
+def test_user_must_keep_a_linked_employee(client, db):
+    headers = auth_headers(login(client))
+    created = _new_user(client, headers, db, "keep@example.com").json()
+    unlinked = client.put(
+        f"{API}/{created['id']}",
+        headers=headers,
+        json={"name": "Keep Person", "email": "keep@example.com", "role_id": created["role_id"], "employee_id": None},
+    )
+    assert unlinked.status_code == 422
+    assert unlinked.json()["code"] == "employee_required"
+    assert created["job_id"]
+
+
+def test_employee_experience_and_yearly_sales_targets(client, db):
+    headers = auth_headers(login(client))
+    base = {
+        "employee_code": "20265555",
+        "full_name": "Target Person",
+        "total_experience_years": 8.5,
+        "real_estate_experience_years": 4,
+        "sales_targets": [
+            {"year": 2025, "target_amount": 5000000, "collection_amount": 4200000},
+            {"year": 2026, "target_amount": 8000000, "collection_amount": 1500000},
+        ],
+    }
+    created = client.post("/api/v1/employees", headers=headers, json=base)
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["total_experience_years"] == 8.5
+    assert body["real_estate_experience_years"] == 4
+    assert [row["year"] for row in body["sales_targets"]] == [2026, 2025]
+
+    # Leaving sales_targets out keeps the rows; sending a list replaces them.
+    kept = client.put(f"/api/v1/employees/{body['id']}", headers=headers, json={**base, "sales_targets": None})
+    assert len(kept.json()["sales_targets"]) == 2
+    replaced = client.put(
+        f"/api/v1/employees/{body['id']}",
+        headers=headers,
+        json={**base, "sales_targets": [{"year": 2026, "target_amount": 9000000, "collection_amount": 2000000}]},
+    )
+    assert replaced.status_code == 200, replaced.text
+    assert replaced.json()["sales_targets"] == [
+        {"year": 2026, "target_amount": 9000000.0, "collection_amount": 2000000.0}
+    ]
+
+    duplicate_year = client.put(
+        f"/api/v1/employees/{body['id']}",
+        headers=headers,
+        json={**base, "sales_targets": [{"year": 2026}, {"year": 2026}]},
+    )
+    assert duplicate_year.status_code == 422
