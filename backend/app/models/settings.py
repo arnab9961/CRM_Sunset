@@ -146,7 +146,7 @@ class ImportJob(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     import_type: Mapped[str] = mapped_column(String(60), nullable=False)
     filename: Mapped[str] = mapped_column(String(255), nullable=False)
-    status: Mapped[str] = mapped_column(String(20), default="pending", nullable=False)
+    status: Mapped[str] = mapped_column(String(40), default="pending", nullable=False)
     total_rows: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     success_rows: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     failed_rows: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
