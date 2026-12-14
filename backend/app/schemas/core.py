@@ -175,8 +175,17 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=8, max_length=72)
     role_id: str
     branch_id: str | None = None
+    # Link an existing employee, or leave it empty to create one for this user.
     employee_id: str | None = None
+    # Code for the new employee record; blank means the next free code (e.g. 20260001).
+    employee_code: str | None = Field(default=None, max_length=30)
     status: str = Field(default="active", pattern="^(active|inactive)$")
+
+    @field_validator("employee_code")
+    @classmethod
+    def _strip_code(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        return value or None
 
 
 class UserUpdate(BaseModel):

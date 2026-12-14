@@ -52,6 +52,8 @@ export interface ResourceField {
   max?: number;
   step?: number;
   section?: string;
+  /** Shown and sent only when adding a record, not when editing one. */
+  createOnly?: boolean;
   validate?: (value: unknown, form: Record<string, unknown>) => string | null;
 }
 
@@ -162,6 +164,7 @@ export function ResourcePage<T extends { id: string }>({
   const [optionsMap, setOptionsMap] = useState<Record<string, Option[]>>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
+  const formFields = editing ? fields.filter((field) => !field.createOnly) : fields;
   const [values, setValues] = useState<Record<string, unknown>>(() => buildDefaults(fields));
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -273,7 +276,7 @@ export function ResourcePage<T extends { id: string }>({
 
   function validate(): boolean {
     const errors: Record<string, string> = {};
-    for (const field of fields) {
+    for (const field of formFields) {
       const value = values[field.name];
       const empty = value === "" || value === null || value === undefined;
       if (field.required && empty) {
@@ -299,7 +302,7 @@ export function ResourcePage<T extends { id: string }>({
     setFormError(null);
     if (!validate()) return;
     const payload: Record<string, unknown> = {};
-    for (const field of fields) {
+    for (const field of formFields) {
       const value = values[field.name];
       if (field.type === "checkbox") {
         payload[field.name] = Boolean(value);
@@ -398,7 +401,7 @@ export function ResourcePage<T extends { id: string }>({
 
   const activeFilterCount = Object.values(appliedFilters).filter(Boolean).length;
   const groupedFields: { section?: string; fields: ResourceField[] }[] = [];
-  for (const field of fields) {
+  for (const field of formFields) {
     const last = groupedFields[groupedFields.length - 1];
     if (last && last.section === field.section) last.fields.push(field);
     else groupedFields.push({ section: field.section, fields: [field] });

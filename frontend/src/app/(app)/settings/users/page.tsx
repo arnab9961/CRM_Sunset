@@ -52,7 +52,18 @@ const fields: ResourceField[] = [
     label: "Linked employee",
     type: "select",
     optionsFrom: { endpoint: "/employees", labelKey: "full_name", emptyLabel: "No linked employee" },
-    section: "Access",
+    helper: "When adding a user, leave this empty to create the employee automatically.",
+    section: "Employee",
+  },
+  {
+    name: "employee_code",
+    label: "Employee code",
+    type: "text",
+    omitIfBlank: true,
+    createOnly: true,
+    placeholder: "Automatic",
+    helper: "Leave blank for the next code, e.g. 20260001.",
+    section: "Employee",
   },
 ];
 
