@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { REFRESH_COOKIE } from "@/lib/server-auth";
 
+// Pages a signed-out visitor may open.
+const PUBLIC_ROUTES = new Set(["/login", "/forgot-password", "/reset-password"]);
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get(REFRESH_COOKIE)?.value);
   const isLoginRoute = pathname === "/login";
 
-  if (!hasSession && !isLoginRoute) {
+  if (!hasSession && !PUBLIC_ROUTES.has(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -26,5 +29,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
