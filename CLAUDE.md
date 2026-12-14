@@ -1,0 +1,96 @@
+# Sunset CRM
+
+Single-company real-estate **CRM** for Sunset Group. It is a CRM, not an ERP: do not add
+Project, Inventory, Accounts, Billing or HRM screens unless the owner asks.
+
+- Repo: https://github.com/arnab9961/CRM_Sunset (branch `main`)
+- Production: Docker Compose on the owner's VPS at `/var/www/CRM_Sunset`, plain HTTP on the server IP
+- Source of truth for features: the owner's "CRM MODULE" document. Its content is covered by
+  `docs/step-2-crm-brief.md` and `docs/step-2-crm-report.md`
+
+## Stack
+
+| Part | Tech | Local port | Docker host port |
+| --- | --- | --- | --- |
+| Frontend | Next.js 15 (App Router), TypeScript, Tailwind, lucide-react | 3000 | 3003 |
+| Backend | FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 | 8000 | 8003 |
+| Database | SQLite locally (`backend/sunset_erp.db`), PostgreSQL 16 in Docker | n/a | not published |
+
+## Commands
+
+Backend (run from `backend/`; Windows venv at `.venv/Scripts/python.exe`):
+
+```bash
+.venv/Scripts/python.exe -m alembic upgrade head
+.venv/Scripts/python.exe -m app.seed              # idempotent; also cleans old demo / non-CRM rows
+.venv/Scripts/python.exe -m uvicorn app.main:app --port 8000
+.venv/Scripts/python.exe -m pytest -q             # full suite ~15 min, 166+ tests
+```
+
+Frontend (run from `frontend/`):
+
+```bash
+npm run dev
+npm run typecheck
+npm run lint
+npm run build
+```
+
+- **`NEXT_DIST_DIR`:** set it (e.g. `.next-build`) to build or run a second copy without touching the
+  owner's `.next`.
+- **Stale route types:** if `tsc` complains about deleted pages, delete the stale
+  `.next*/types` entries. `tsconfig.json` can pick up extra `.next-*` includes during a build; restore it
+  with `git checkout frontend/tsconfig.json` before committing.
+
+Docker (on the VPS): `git pull && docker compose up --build -d`. The backend entrypoint runs
+`alembic upgrade head` and `python -m app.seed` on every start. **Never run `docker compose down -v`**:
+it deletes the database volume.
+
+## Rules that must not be broken
+
+- **Visibility is enforced in the backend.** Hiding a button is never the security. The lead scope is:
+  - own = assigned SR or CR, or created by the user and unassigned;
+  - an active team leader also sees the team's leads;
+  - `view_all` sees everything.
+- **Permission matrix:** View All / View / Edit / Delete per permission group. The CRM groups are `crm`, `crm_config`,
+  `crm_reports`, `crm_sold`, `crm_import`, `crm_facebook`.
+- **Roles:** exactly 7, from the owner's document: Super Admin, Admin, CRM Admin, CRM User, Sales Executive,
+  Team Leader, Customer Representative.
+- **SMS and Facebook:** both stay "Not connected yet" until the owner provides credentials. Never fake a sent
+  SMS or a received Facebook lead.
+- **No demo data.** No demo users, sample projects or campaigns, DEMO labels or "Coming soon" pages.
+  The seed removes old sample/non-CRM rows only when nothing references them.
+- **Lead stages:** 17 lead stages in the owner's order; lead code prefix `L` (L000001); customer `CUS-`.
+- **Times:** business times are naive Asia/Dhaka (`app/core/clock.py`); `created_at` / `call_time` are UTC.
+- **Monthly Tracker:** separate product. Do not integrate it.
+
+## UI conventions
+
+- **Design:** navy sidebar (`--color-primary` #12355B) with orange accent (#F97316). The owner rejected a
+  light stone/slate restyle ("V1 is better"), so keep this look unless asked.
+- **Left sidebar:** lists Dashboard plus the CRM sections directly, grouped Sales / Marketing / Manage
+  (`components/layout/navigation.tsx`). There is no separate "CRM" menu item or CRM tab bar.
+  CRM Setup lives inside Settings.
+- **Top bar:** live lead search (name, mobile, code) and a "New lead" button (`/crm/leads?new=1`).
+- **Copy:** short and plain. No explanatory paragraphs, and nothing that reads as AI-written.
+- **Mobile-first:** check at 390px. Touch targets are at least 44px.
+- **Branding:** the product name is "Sunset CRM" (never "ERP" in visible text).
+
+## Gotchas already hit
+
+- **Refresh cookie:** it is `Secure` only when the request is HTTPS (`x-forwarded-proto` / URL), because the VPS
+  runs plain HTTP. Override with `COOKIE_SECURE=true|false`.
+- **`NEXT_PUBLIC_API_URL`:** it is inlined at build time. Server routes use `API_URL=http://backend:8000/api/v1`
+  inside Compose.
+- **Percentage padding:** it is measured from the parent's width. This once shrank the sidebar logo to 5px;
+  size the SVG instead.
+- **Scrollbars:** the `scrollbar-width` / `scrollbar-color` properties disable `::-webkit-scrollbar` styles in
+  Chrome, so they live only under `@supports not selector(::-webkit-scrollbar)` (Firefox).
+- **Test databases:** tests use a unique temp DB per process (`tests/conftest.py`). Projects are not seeded;
+  tests that need one create "Test Project".
+
+## Git
+
+- **Before committing:** commit only after tests, typecheck, lint and build pass. End commit messages with
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Pushing:** push to `origin main` only when the owner says so.
