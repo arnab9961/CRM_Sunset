@@ -64,6 +64,7 @@ from app.schemas.crm import (
     StagePayload,
     TransferPayload,
 )
+from app.api.v1.crm.call_sync import is_connected
 from app.services.crm_bulk import build_shuffle_plan, plan_counts
 from app.services.crm_followup import apply_follow_up
 
@@ -1278,6 +1279,7 @@ def call_logs(
                 "phone": row.phone,
                 "call_type": row.call_type,
                 "duration_seconds": row.duration_seconds,
+                "connected": is_connected(row.call_type, row.duration_seconds),
                 "call_time": row.call_time.isoformat(),
                 "notes": row.notes,
                 "source": row.source,
@@ -1451,6 +1453,7 @@ def _call_payload(row: CrmCallLog, users: dict[str, str]) -> dict:
         "phone": row.phone,
         "call_type": row.call_type,
         "duration_seconds": row.duration_seconds,
+        "connected": is_connected(row.call_type, row.duration_seconds),
         "call_time": row.call_time.isoformat(),
         "notes": row.notes,
         "source": row.source,

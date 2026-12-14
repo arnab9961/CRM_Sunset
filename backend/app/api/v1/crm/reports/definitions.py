@@ -1244,6 +1244,7 @@ def report_call_log(ctx: ReportContext) -> dict:
             type_sum("outgoing"),
             type_sum("incoming"),
             type_sum("missed"),
+            func.sum(case((and_(CrmCallLog.call_type != "missed", CrmCallLog.duration_seconds > 0), 1), else_=0)),
             func.sum(CrmCallLog.duration_seconds),
             func.count(func.distinct(CrmCallLog.lead_id)),
         )
@@ -1252,7 +1253,7 @@ def report_call_log(ctx: ReportContext) -> dict:
     ).all()
     names = user_names(db, [row[0] for row in rows])
     data = []
-    for user_id, count, outgoing, incoming, missed, seconds, leads in rows:
+    for user_id, count, outgoing, incoming, missed, connected, seconds, leads in rows:
         count = int(count)
         seconds = int(seconds or 0)
         data.append(
@@ -1262,6 +1263,8 @@ def report_call_log(ctx: ReportContext) -> dict:
                 "outgoing": int(outgoing or 0),
                 "incoming": int(incoming or 0),
                 "missed": int(missed or 0),
+                "connected": int(connected or 0),
+                "not_connected": count - int(connected or 0),
                 "total_seconds": seconds,
                 "avg_seconds": round(seconds / count) if count else 0,
                 "leads": int(leads),
@@ -1273,13 +1276,15 @@ def report_call_log(ctx: ReportContext) -> dict:
         column("outgoing", "Outgoing", "number"),
         column("incoming", "Incoming", "number"),
         column("missed", "Missed", "number"),
+        column("connected", "Connected", "number"),
+        column("not_connected", "Not connected", "number"),
         column("total_seconds", "Total duration (sec)", "number"),
         column("avg_seconds", "Average duration (sec)", "number"),
         column("leads", "Different leads called", "number"),
     ]
     totals = None
     if data:
-        totals = totals_row(data, ["calls", "outgoing", "incoming", "missed", "total_seconds"], "user")
+        totals = totals_row(data, ["calls", "outgoing", "incoming", "missed", "connected", "not_connected", "total_seconds"], "user")
         totals["avg_seconds"] = round(totals["total_seconds"] / totals["calls"]) if totals["calls"] else 0
         totals["leads"] = None
     return page_aggregate(
@@ -1329,6 +1334,7 @@ def report_call_log_details(ctx: ReportContext) -> dict:
         column("phone", "Phone"),
         column("type", "Type"),
         column("duration", "Duration (sec)", "number"),
+        column("result", "Result", sortable=False),
         column("status", "Communication status"),
         column("notes", "Notes", sortable=False),
         column("source", "Source"),
@@ -1343,9 +1349,10 @@ def report_call_log_details(ctx: ReportContext) -> dict:
             "phone": row.phone or "—",
             "type": row.call_type,
             "duration": row.duration,
+            "result": "Connected" if row.call_type != "missed" and (row.duration or 0) > 0 else "Not connected",
             "status": row.status_name or "—",
             "notes": row.notes or "—",
-            "source": row.source,
+            "source": "Phone app" if row.source == "app" else row.source,
             "device_call_id": row.device_call_id or "—",
         }
         for row in rows

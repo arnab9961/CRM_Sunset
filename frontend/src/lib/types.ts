@@ -571,6 +571,7 @@ export interface CrmCallLog {
   phone: string | null;
   call_type: string;
   duration_seconds: number;
+  connected: boolean;
   call_time: string;
   notes: string | null;
   source: string;

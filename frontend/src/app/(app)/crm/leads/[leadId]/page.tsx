@@ -684,11 +684,18 @@ export default function LeadDetailPage() {
                 {lead.call_logs.map((call) => (
                   <li key={call.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between md:p-5">
                     <div>
-                      <p className="text-sm font-semibold text-ink">{titleCase(call.call_type)} call · {call.duration_seconds}s</p>
+                      <p className="text-sm font-semibold text-ink">
+                        {titleCase(call.call_type)} call · {formatCallDuration(call.duration_seconds)}
+                      </p>
                       <p className="text-xs text-muted">{formatUtcDateTime(call.call_time)} · {call.user_name ?? "—"} · {call.phone ?? "—"}</p>
                       {call.notes && <p className="mt-1 text-sm text-muted">{call.notes}</p>}
                     </div>
-                    <StatusBadge tone="accent">{titleCase(call.source)}</StatusBadge>
+                    <div className="flex flex-wrap gap-2">
+                      <StatusBadge tone={call.connected ? "success" : "danger"}>
+                        {call.connected ? "Connected" : "Not connected"}
+                      </StatusBadge>
+                      <StatusBadge tone="accent">{call.source === "app" ? "Phone app" : titleCase(call.source)}</StatusBadge>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -1214,4 +1221,11 @@ function LeadDialogs({
       )}
     </FormModal>
   );
+}
+
+function formatCallDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return rest ? `${minutes}m ${rest}s` : `${minutes}m`;
 }
