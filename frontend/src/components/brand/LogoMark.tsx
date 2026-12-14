@@ -64,14 +64,15 @@ export function LogoMark({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[24%] bg-white p-[7%]",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[24%] bg-white",
         variant === "light" ? "shadow-sm" : "ring-1 ring-black/5",
         className,
       )}
       role="img"
       aria-label="Sunset Group logo"
     >
-      <svg viewBox="0 0 120 120" className="h-full w-full" aria-hidden="true">
+      {/* Inset by sizing the SVG, not with % padding (that is measured from the parent's width). */}
+      <svg viewBox="0 0 120 120" className="h-[88%] w-[88%]" aria-hidden="true">
         <EmblemShape />
       </svg>
     </span>
