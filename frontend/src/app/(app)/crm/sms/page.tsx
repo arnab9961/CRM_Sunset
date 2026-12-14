@@ -75,7 +75,7 @@ function SmsWorkspace() {
       <PageHeader
         title="SMS queue"
         description={SMS_DISABLED_MESSAGE}
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "SMS queue" }]}
+        breadcrumb={[{ label: "SMS queue" }]}
         badge={<StatusBadge tone="warning">Not connected yet</StatusBadge>}
       />
 

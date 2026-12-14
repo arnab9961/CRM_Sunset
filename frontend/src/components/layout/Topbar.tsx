@@ -6,6 +6,7 @@ import {
   ChevronDown,
   LogOut,
   Menu,
+  Plus,
   Search,
   Settings,
   UserCircle2,
@@ -17,13 +18,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { canViewSettings, useAuth } from "@/components/auth/AuthProvider";
 import { LogoMark } from "@/components/brand/LogoMark";
-import { visibleNav } from "@/components/layout/Sidebar";
 import { Avatar } from "@/components/ui/Avatar";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import type { NotificationItem, Page } from "@/lib/types";
+import type { CrmLead, NotificationItem, Page } from "@/lib/types";
 
 function useClickOutside<T extends HTMLElement>(onOutside: () => void) {
   const ref = useRef<T>(null);
@@ -241,22 +241,50 @@ function ProfileMenu() {
 }
 
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
+  const [results, setResults] = useState<CrmLead[]>([]);
+  const [searching, setSearching] = useState(false);
   const searchRef = useClickOutside<HTMLDivElement>(() => setSearchOpen(false));
-  const results = query.trim()
-    ? visibleNav(user).filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
-    : [];
+  const canSearchLeads = Boolean(user) && can("crm", "view");
+  const term = query.trim();
 
   useEffect(() => {
     setSearchOpen(false);
     setMobileSearch(false);
     setQuery("");
   }, [pathname]);
+
+  // Live lead search: name, mobile or lead code.
+  useEffect(() => {
+    if (!canSearchLeads || term.length < 2) {
+      setResults([]);
+      return;
+    }
+    let cancelled = false;
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      api
+        .get<Page<CrmLead>>("/crm/leads", { search: term, page_size: 6 })
+        .then((data) => {
+          if (!cancelled) setResults(data.items);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setSearching(false);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [term, canSearchLeads]);
 
   function goTo(href: string) {
     setSearchOpen(false);
@@ -265,7 +293,9 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
     router.push(href);
   }
 
-  const searchBox = (
+  const allResultsHref = `/crm/leads?search=${encodeURIComponent(term)}`;
+
+  const searchBox = canSearchLeads ? (
     <div className="relative w-full" ref={searchRef}>
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
       <input
@@ -276,37 +306,50 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           setSearchOpen(true);
         }}
         onFocus={() => setSearchOpen(true)}
-        placeholder="Search modules…"
-        aria-label="Search modules"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && term) goTo(allResultsHref);
+          if (event.key === "Escape") setSearchOpen(false);
+        }}
+        placeholder="Search leads by name, mobile or code"
+        aria-label="Search leads"
         className="min-h-11 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
       />
-      {searchOpen && query.trim() && (
+      {searchOpen && term.length >= 2 && (
         <div className="absolute left-0 top-full z-40 mt-2 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-pop">
           {results.length === 0 ? (
-            <p className="px-4 py-4 text-sm text-muted">No modules match “{query}”.</p>
+            <p className="px-4 py-4 text-sm text-muted">{searching ? "Searching…" : "No leads found."}</p>
           ) : (
             <ul>
-              {results.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <button
-                      type="button"
-                      onClick={() => goTo(item.href)}
-                      className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left text-sm text-ink hover:bg-background"
-                    >
-                      <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </button>
-                  </li>
-                );
-              })}
+              {results.map((lead) => (
+                <li key={lead.id}>
+                  <button
+                    type="button"
+                    onClick={() => goTo(`/crm/leads/${lead.id}`)}
+                    className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left hover:bg-background"
+                  >
+                    <Avatar name={lead.name} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-ink">{lead.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {lead.lead_code} · {lead.mobile}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
           )}
+          <button
+            type="button"
+            onClick={() => goTo(allResultsHref)}
+            className="flex min-h-11 w-full items-center justify-center border-t border-border text-sm font-semibold text-primary hover:bg-background"
+          >
+            See all results
+          </button>
         </div>
       )}
     </div>
-  );
+  ) : null;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface">
@@ -325,18 +368,30 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <span className="hidden text-sm font-bold text-ink sm:block">Sunset CRM</span>
         </Link>
 
-        <div className="hidden w-full max-w-xs md:block lg:max-w-sm">{searchBox}</div>
+        <div className="hidden w-full max-w-sm md:block lg:max-w-md">{searchBox}</div>
 
         <div className="ml-auto flex items-center gap-0.5">
+          {can("crm", "edit") && (
+            <Link
+              href="/crm/leads?new=1"
+              className="mr-1.5 inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-semibold text-white shadow-sm hover:bg-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">New lead</span>
+              <span className="sr-only sm:hidden">New lead</span>
+            </Link>
+          )}
+          {canSearchLeads && (
           <button
             type="button"
             onClick={() => setMobileSearch((current) => !current)}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-neutralsoft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
-            aria-label={mobileSearch ? "Close module search" : "Search modules"}
+            aria-label={mobileSearch ? "Close search" : "Search leads"}
             aria-expanded={mobileSearch}
           >
             {mobileSearch ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
           </button>
+          )}
           <NotificationBell />
           <ProfileMenu />
         </div>

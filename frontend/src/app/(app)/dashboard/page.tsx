@@ -2,13 +2,13 @@
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
-import CrmDashboardPage from "@/app/(app)/crm/page";
+import { CrmDashboard } from "@/components/crm/CrmDashboard";
 
 export default function DashboardPage() {
   const { user, can } = useAuth();
 
   if (can("crm", "view")) {
-    return <CrmDashboardPage />;
+    return <CrmDashboard />;
   }
 
   return <PageHeader title={user ? `Welcome, ${user.name}` : "Welcome"} />;

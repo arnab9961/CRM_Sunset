@@ -230,7 +230,7 @@ export default function LeadDetailPage() {
       <PageHeader
         title={lead.name}
         description={`${lead.lead_code} · created ${formatDate(lead.created_at)} by ${lead.created_by_name ?? "—"}`}
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Leads", href: "/crm/leads" }, { label: lead.lead_code }]}
+        breadcrumb={[{ label: "Leads", href: "/crm/leads" }, { label: lead.lead_code }]}
         badge={
           <div className="flex flex-wrap gap-1.5">
             <StatusBadge tone={statusToneForLead(lead.status)}>{titleCase(lead.status)}</StatusBadge>

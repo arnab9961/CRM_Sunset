@@ -99,7 +99,7 @@ function ImportsWorkspace() {
     <>
       <PageHeader
         title="Import leads"
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Import" }]}
+        breadcrumb={[{ label: "Import" }]}
       />
       <Tabs
         ariaLabel="Import types"

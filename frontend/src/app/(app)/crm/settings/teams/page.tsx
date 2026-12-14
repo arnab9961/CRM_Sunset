@@ -238,8 +238,7 @@ export default function CrmTeamsPage() {
       <PageHeader
         title="Teams"
         breadcrumb={[
-          { label: "CRM", href: "/crm" },
-          { label: "Settings", href: "/crm/settings" },
+          { label: "CRM Setup", href: "/crm/settings" },
           { label: "Teams" },
         ]}
         actions={

@@ -27,7 +27,7 @@ export function PageHeader({
   return (
     <div className={cn("mb-5 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
-        {breadcrumb && breadcrumb.length > 0 && (
+        {breadcrumb && breadcrumb.length > 1 && (
           <nav aria-label="Breadcrumb" className="mb-2">
             <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
               {breadcrumb.map((item, index) => (

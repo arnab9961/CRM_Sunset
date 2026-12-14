@@ -71,8 +71,7 @@ export default function CrmConfigEntityPage() {
         key={entity.slug}
         title={entity.title}
         breadcrumb={[
-          { label: "CRM", href: "/crm" },
-          { label: "Settings", href: "/crm/settings" },
+          { label: "CRM Setup", href: "/crm/settings" },
           { label: entity.title },
         ]}
         endpoint={`crm/config/${entity.slug}`}

@@ -10,6 +10,7 @@ import {
   PlugZap,
   ScrollText,
   ShieldCheck,
+  SlidersHorizontal,
   Upload,
   UsersRound,
   WalletCards,
@@ -23,6 +24,7 @@ import { settingsGroups } from "@/components/layout/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 const icons: Record<string, LucideIcon> = {
+  "/crm/settings": SlidersHorizontal,
   "/settings/branches": Building2,
   "/settings/departments": GitBranch,
   "/settings/designations": UsersRound,
@@ -39,6 +41,7 @@ const icons: Record<string, LucideIcon> = {
 };
 
 const shortDescriptions: Record<string, string> = {
+  "/crm/settings": "Stages, statuses, teams.",
   "/settings/branches": "Offices and locations.",
   "/settings/departments": "Company departments.",
   "/settings/designations": "Job titles.",
@@ -57,7 +60,7 @@ const shortDescriptions: Record<string, string> = {
 export default function SettingsHomePage() {
   const { user, can } = useAuth();
 
-  if (!canViewSettings(user)) {
+  if (!canViewSettings(user) && !can("crm_config", "edit")) {
     return <AccessDenied />;
   }
 

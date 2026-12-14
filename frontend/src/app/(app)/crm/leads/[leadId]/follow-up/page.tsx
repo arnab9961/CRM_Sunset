@@ -105,7 +105,6 @@ function Workspace() {
       <PageHeader
         title="New follow-up"
         breadcrumb={[
-          { label: "CRM", href: "/crm" },
           { label: "Leads", href: "/crm/leads" },
           { label: lead.lead_code, href: backHref },
           { label: "Follow-up" },

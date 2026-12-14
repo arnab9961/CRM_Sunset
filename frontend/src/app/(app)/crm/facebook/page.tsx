@@ -202,7 +202,7 @@ function FacebookInbox() {
     <>
       <PageHeader
         title="Facebook inbox"
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Facebook inbox" }]}
+        breadcrumb={[{ label: "Facebook inbox" }]}
         actions={
           <>
             <Link href="/crm/settings/auto-assign">

@@ -29,8 +29,8 @@ export default function CrmSettingsPage() {
   return (
     <PermissionGate group="crm_config">
       <PageHeader
-        title="CRM Settings"
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Settings" }]}
+        title="CRM Setup"
+        breadcrumb={[{ label: "Settings", href: "/settings" }, { label: "CRM Setup" }]}
       />
 
       <div className="space-y-7">

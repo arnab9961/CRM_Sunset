@@ -15,7 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -96,9 +97,17 @@ const LEAD_TYPE_LABELS: Record<string, string> = {
 export default function LeadsPage() {
   return (
     <PermissionGate group="crm">
-      <LeadsWorkspace />
+      <Suspense>
+        <KeyedWorkspace />
+      </Suspense>
     </PermissionGate>
   );
+}
+
+// A new ?search= or ?new=1 (from the top bar) starts the workspace fresh.
+function KeyedWorkspace() {
+  const params = useSearchParams();
+  return <LeadsWorkspace key={params.toString()} />;
 }
 
 function LeadsWorkspace() {

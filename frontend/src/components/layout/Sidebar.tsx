@@ -1,21 +1,27 @@
 "use client";
 
-import { LogOut, PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { Avatar } from "@/components/ui/Avatar";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { useAuth, canViewSettings } from "@/components/auth/AuthProvider";
 import { mainNav, type NavItem } from "@/components/layout/navigation";
 import { cn } from "@/lib/cn";
 import { titleCase } from "@/lib/format";
 
+export function isNavActive(item: NavItem, pathname: string) {
+  const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  return under(item.href) || Boolean(item.match?.some(under));
+}
+
 export function visibleNav(user: ReturnType<typeof useAuth>["user"]): NavItem[] {
   if (!user) return [];
   return mainNav.filter((item) => {
-    if (item.settings) return canViewSettings(user);
+    if (item.settings) {
+      return canViewSettings(user) || Boolean(user.permissions.crm_config?.edit);
+    }
     if (!item.group) return true;
     const flags = user.permissions[item.group];
     return Boolean(flags?.view || flags?.view_all);
@@ -41,30 +47,16 @@ function NavLink({
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        active ? "bg-accent text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
+        "group relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium lg:min-h-10 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        active ? "bg-white/[0.12] text-white" : "text-white/75 hover:bg-white/[0.06] hover:text-white",
         collapsed && "justify-center px-0",
       )}
     >
-      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-      {!collapsed && (
-        <>
-          <span className="truncate">{item.label}</span>
-          {item.soon && (
-            <span
-              className={cn(
-                "ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                active ? "bg-white/20 text-white" : "bg-white/10 text-white/70",
-              )}
-            >
-              Soon
-            </span>
-          )}
-        </>
+      {active && (
+        <span className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent" aria-hidden="true" />
       )}
-      {collapsed && item.soon && (
-        <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-      )}
+      <Icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-accent")} aria-hidden="true" />
+      {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   );
 }
@@ -81,7 +73,7 @@ export function SidebarContent({
   onCloseMobile?: () => void;
 }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navItems = visibleNav(user);
 
   return (
@@ -106,16 +98,23 @@ export function SidebarContent({
         )}
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-3" aria-label="Main menu">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.href}
-            item={item}
-            active={pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`))}
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-          />
-        ))}
+      <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-3" aria-label="Main menu">
+        {navItems.map((item, index) => {
+          const showHeading = item.section && item.section !== navItems[index - 1]?.section;
+          return (
+            <div key={item.href}>
+              {showHeading &&
+                (collapsed ? (
+                  <div className="mx-3 my-2 border-t border-white/10" aria-hidden="true" />
+                ) : (
+                  <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    {item.section}
+                  </p>
+                ))}
+              <NavLink item={item} active={isNavActive(item, pathname)} collapsed={collapsed} onNavigate={onNavigate} />
+            </div>
+          );
+        })}
       </nav>
 
       <div className="border-t border-white/10 p-2">
@@ -124,7 +123,7 @@ export function SidebarContent({
             type="button"
             onClick={onToggleCollapse}
             className={cn(
-              "mb-1 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               collapsed && "justify-center px-0",
             )}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -132,35 +131,6 @@ export function SidebarContent({
           >
             {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
             {!collapsed && <span>Collapse menu</span>}
-          </button>
-        )}
-        {!collapsed ? (
-          <div className="rounded-lg bg-white/5 p-2.5">
-            <div className="flex items-center gap-2.5">
-              <Avatar name={user?.name} size="sm" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
-                <p className="truncate text-[11px] text-white/60">{user?.role_name}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="mt-2 inline-flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign out
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="flex min-h-11 w-full items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
       </div>

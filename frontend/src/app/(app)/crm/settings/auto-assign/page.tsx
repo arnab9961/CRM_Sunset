@@ -98,7 +98,7 @@ function AutoAssign() {
     <>
       <PageHeader
         title="Facebook auto-assign"
-        breadcrumb={[{ label: "CRM", href: "/crm" }, { label: "Settings", href: "/crm/settings" }, { label: "Auto-assign" }]}
+        breadcrumb={[{ label: "CRM Setup", href: "/crm/settings" }, { label: "Auto-assign" }]}
         actions={
           canEdit && (
             <Button loading={saving} onClick={() => void save()}>

@@ -1,18 +1,47 @@
-import { Contact, LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
+import {
+  BarChart3,
+  CalendarCheck,
+  ArrowLeftRight,
+  Contact,
+  Facebook,
+  Handshake,
+  LayoutDashboard,
+  MapPin,
+  MessageSquare,
+  Settings,
+  Trash2,
+  Upload,
+  UserRoundCheck,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Permission group needed to see the item. */
   group?: string;
-  soon?: boolean;
+  /** Heading the item is listed under in the sidebar. */
+  section?: string;
   settings?: boolean;
+  /** Extra path prefixes that also mark this item active. */
+  match?: string[];
 }
 
 export const mainNav: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "CRM", href: "/crm", icon: Contact, group: "crm" },
-  { label: "Settings", href: "/settings", icon: Settings, settings: true },
+  { label: "Leads", href: "/crm/leads", icon: Contact, group: "crm", section: "Sales" },
+  { label: "Follow-ups", href: "/crm/follow-ups", icon: CalendarCheck, group: "crm", section: "Sales" },
+  { label: "Visits", href: "/crm/visits", icon: MapPin, group: "crm", section: "Sales" },
+  { label: "Negotiations", href: "/crm/negotiations", icon: Handshake, group: "crm", section: "Sales" },
+  { label: "Customers", href: "/crm/customers", icon: UserRoundCheck, group: "crm", section: "Sales" },
+  { label: "Facebook Leads", href: "/crm/facebook", icon: Facebook, group: "crm_facebook", section: "Marketing" },
+  { label: "SMS", href: "/crm/sms", icon: MessageSquare, group: "crm", section: "Marketing" },
+  { label: "Import", href: "/crm/imports", icon: Upload, group: "crm_import", section: "Marketing" },
+  { label: "Reports", href: "/crm/reports", icon: BarChart3, group: "crm_reports", section: "Manage" },
+  { label: "Transfers", href: "/crm/transfers", icon: ArrowLeftRight, group: "crm", section: "Manage" },
+  { label: "Junk Leads", href: "/crm/junk", icon: Trash2, group: "crm", section: "Manage" },
+  { label: "Settings", href: "/settings", icon: Settings, settings: true, section: "Manage", match: ["/crm/settings"] },
 ];
 
 export interface SettingsItem {
@@ -22,29 +51,14 @@ export interface SettingsItem {
   group?: string;
 }
 
-export interface CrmNavItem {
-  label: string;
-  href: string;
-  group?: string;
-}
-
-export const crmNav: CrmNavItem[] = [
-  { label: "Dashboard", href: "/crm" },
-  { label: "Leads", href: "/crm/leads" },
-  { label: "Follow-ups", href: "/crm/follow-ups" },
-  { label: "Visits", href: "/crm/visits" },
-  { label: "Negotiations", href: "/crm/negotiations" },
-  { label: "Customers", href: "/crm/customers" },
-  { label: "Junk Leads", href: "/crm/junk" },
-  { label: "Transfers", href: "/crm/transfers" },
-  { label: "Import", href: "/crm/imports", group: "crm_import" },
-  { label: "SMS Queue", href: "/crm/sms" },
-  { label: "Facebook Inbox", href: "/crm/facebook", group: "crm_facebook" },
-  { label: "Reports", href: "/crm/reports", group: "crm_reports" },
-  { label: "CRM Settings", href: "/crm/settings", group: "crm_config" },
-];
 
 export const settingsGroups: { title: string; items: SettingsItem[] }[] = [
+  {
+    title: "CRM",
+    items: [
+      { label: "CRM Setup", href: "/crm/settings", description: "Stages, statuses, teams.", group: "crm_config" },
+    ],
+  },
   {
     title: "Organisation",
     items: [
