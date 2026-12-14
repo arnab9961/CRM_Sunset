@@ -24,27 +24,34 @@ export function FilterDrawer({
   activeCount?: number;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // A ref, so a parent re-render does not re-run the open effect and steal focus.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    window.setTimeout(() => {
-      panelRef.current?.querySelector<HTMLElement>("select, input, button")?.focus();
+    const focusTimer = window.setTimeout(() => {
+      const panel = panelRef.current;
+      (panel?.querySelector<HTMLElement>("select, input, textarea") ?? panel?.querySelector<HTMLElement>("button"))?.focus();
     }, 20);
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

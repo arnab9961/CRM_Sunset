@@ -34,6 +34,14 @@ export function FormModal({
 }: FormModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `modal-title-${title.replace(/\s+/g, "-").toLowerCase()}`;
+  // Kept in refs so a parent re-render (every keystroke) does not re-run the open effect,
+  // which would move focus back to the first control.
+  const onCloseRef = useRef(onClose);
+  const busyRef = useRef(busy);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    busyRef.current = busy;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -44,16 +52,17 @@ export function FormModal({
     const focusTimer = window.setTimeout(() => {
       const panel = panelRef.current;
       if (!panel) return;
-      const target = panel.querySelector<HTMLElement>(
-        "[data-autofocus], input:not([type='hidden']), select, textarea, button",
-      );
+      const target =
+        panel.querySelector<HTMLElement>("[data-autofocus]") ??
+        panel.querySelector<HTMLElement>("input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])") ??
+        panel.querySelector<HTMLElement>("button");
       target?.focus();
     }, 20);
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) {
+      if (event.key === "Escape" && !busyRef.current) {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panelRef.current) return;
@@ -79,7 +88,7 @@ export function FormModal({
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [open, onClose, busy]);
+  }, [open]);
 
   if (!open) return null;
 
