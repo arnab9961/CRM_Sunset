@@ -35,6 +35,6 @@ export async function POST(request: Request) {
     token_type: data.token_type,
     user: data.user,
   });
-  response.cookies.set(REFRESH_COOKIE, data.refresh_token, cookieOptions());
+  response.cookies.set(REFRESH_COOKIE, data.refresh_token, cookieOptions(request));
   return response;
 }

@@ -9,7 +9,7 @@ import {
   unauthorized,
 } from "@/lib/server-auth";
 
-export async function POST() {
+export async function POST(request: Request) {
   const cookieStore = await cookies();
   const refreshToken = cookieStore.get(REFRESH_COOKIE)?.value;
   if (!refreshToken) {
@@ -44,6 +44,6 @@ export async function POST() {
     token_type: data.token_type,
     user: data.user,
   });
-  response.cookies.set(REFRESH_COOKIE, data.refresh_token, cookieOptions());
+  response.cookies.set(REFRESH_COOKIE, data.refresh_token, cookieOptions(request));
   return response;
 }
