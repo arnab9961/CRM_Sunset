@@ -168,3 +168,80 @@ def test_seed_moves_default_admin_job_id(db, monkeypatch):
 def test_clean_url_drops_pgbouncer_hint():
     url = supabase_auth._clean_url("postgresql://u:p%40x@host:6543/postgres?pgbouncer=true")
     assert url == "postgresql+psycopg2://u:p%40x@host:6543/postgres"
+
+
+def test_first_sign_in_maps_supabase_role(client, fake_supabase):
+    add, _ = fake_supabase
+    leader = _account("20260012", "tl@example.com")
+    leader.role = "TL"
+    add(leader)
+    response = _login(client, "20260012")
+    assert response.status_code == 200, response.text
+    assert response.json()["user"]["role_name"] == "Team Leader"
+
+
+def _import_accounts():
+    accounts = []
+    for job_id, email, role in [
+        ("20260020", "a20@example.com", "ADMIN"),
+        ("20260021", "a21@example.com", "TL"),
+        ("20260022", "a22@example.com", "CO"),
+        ("20260023", "a23@example.com", "EMPLOYEE"),
+        ("20260024", "a24@example.com", "CR"),
+        ("20260025", "admin@example.com", "EMPLOYEE"),  # email clash with the CRM admin
+        ("20260026", "a22@example.com", "EMPLOYEE"),  # same email twice in Supabase
+        ("10000001", "owner@example.com", "ADMIN"),  # the admin's own Job ID
+    ]:
+        account = _account(job_id, email)
+        account.role = role
+        accounts.append(account)
+    return accounts
+
+
+def test_import_command_dry_run_then_apply(db, monkeypatch, capsys):
+    from app import supabase_import
+
+    monkeypatch.setattr(settings, "supabase_db_url", "postgresql://fake")
+    monkeypatch.setattr(settings, "admin_job_id", "10000001")
+    monkeypatch.setattr(supabase_auth, "list_accounts", _import_accounts)
+    users_before = len(db.scalars(select(User)).all())
+
+    assert supabase_import.main([]) == 0
+    out = capsys.readouterr().out
+    assert "Would add 5 user(s)" in out
+    assert "Skipped 10000001: the admin's Job ID" in out
+    assert "Skipped 20260025" in out and "Skipped 20260026" in out
+    db.expire_all()
+    assert len(db.scalars(select(User)).all()) == users_before  # dry run wrote nothing
+
+    assert supabase_import.main(["--apply"]) == 0
+    assert "Added 5 user(s)" in capsys.readouterr().out
+    db.expire_all()
+    roles = {
+        user.employee.employee_code: user.role.slug
+        for user in db.scalars(select(User)).all()
+        if user.employee and user.employee.employee_code.startswith("2026002")
+    }
+    assert roles == {
+        "20260020": "admin",
+        "20260021": "team_leader",
+        "20260022": "sales_executive",
+        "20260023": "sales_executive",
+        "20260024": "customer_representative",
+    }
+
+    # Running again adds nothing and keeps roles changed in the CRM.
+    changed = db.scalar(select(User).where(User.email == "a23@example.com"))
+    changed.role_id = db.scalar(select(User).where(User.email == "a21@example.com")).role_id
+    db.commit()
+    assert supabase_import.main(["--apply"]) == 0
+    assert "Added 0 user(s)" in capsys.readouterr().out
+    db.expire_all()
+    assert db.scalar(select(User).where(User.email == "a23@example.com")).role.slug == "team_leader"
+
+
+def test_import_command_without_supabase(capsys):
+    from app import supabase_import
+
+    assert supabase_import.main([]) == 1
+    assert "SUPABASE_DB_URL is not set" in capsys.readouterr().out

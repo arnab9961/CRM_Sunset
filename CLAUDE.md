@@ -67,7 +67,10 @@ it deletes the database volume.
 - **Sign-in (Supabase):** when `SUPABASE_DB_URL` is set, Job ID + password are checked only in Supabase
   (`public.profiles.employee_id` -> `auth.users.encrypted_password`, bcrypt), read-only, in
   `app/services/supabase_auth.py`. CRM passwords and password reset are then off. A Job ID with no CRM user gets
-  one on first sign-in as Customer Representative. Supabase unreachable -> 503, no fallback. Roles, permissions and
+  one on first sign-in. Supabase `profiles.role` maps to the CRM role (`ROLE_BY_SUPABASE_ROLE` in
+  `app/services/supabase_users.py`: ADMIN -> Admin, TL -> Team Leader, CR -> Customer Representative, EMPLOYEE and
+  CO -> Sales Executive). `python -m app.supabase_import [--apply]` adds every missing Supabase staff member at once
+  (dry run without `--apply`); it never changes existing users or imports teams. Supabase unreachable -> 503, no fallback. Roles, permissions and
   all data stay in the CRM database. `ADMIN_JOB_ID` moves the seeded admin from Job ID `ADMIN` to their Supabase
   Job ID. Unset `SUPABASE_DB_URL` -> CRM passwords (tests force it empty in `tests/conftest.py`).
 

@@ -5,7 +5,7 @@ Only reads: the Job ID is `public.profiles.employee_id` and the password hash is
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import create_engine, text
@@ -27,18 +27,18 @@ class SupabaseAccount:
     phone: str | None
     password_hash: str
     active: bool
+    role: str = ""
+    joining_date: date | None = None
 
 
-_LOOKUP = text(
-    """
+_SELECT = """
     select p.employee_id, p.full_name, coalesce(p.email, u.email) as email, p.mobile_phone,
-           u.encrypted_password, p.is_active, u.banned_until, u.deleted_at
+           u.encrypted_password, p.is_active, u.banned_until, u.deleted_at, p.role, p.joining_date
     from public.profiles p
     join auth.users u on u.id = p.id
-    where upper(trim(p.employee_id)) = :job_id
-    limit 2
-    """
-)
+"""
+_LOOKUP = text(_SELECT + " where upper(trim(p.employee_id)) = :job_id limit 2")
+_ALL = text(_SELECT + " where coalesce(trim(p.employee_id), '') <> '' order by p.employee_id")
 
 _engine: Engine | None = None
 
@@ -86,7 +86,20 @@ def find_account(job_id: str) -> SupabaseAccount | None:
     if len(rows) != 1:
         # No login, or the same Job ID on two profiles: never guess which person it is.
         return None
-    row = rows[0]
+    return _account(rows[0])
+
+
+def list_accounts() -> list[SupabaseAccount]:
+    """Every Supabase login that has a Job ID. Raises SupabaseUnavailable on any failure."""
+    try:
+        with _get_engine().connect() as conn:
+            rows = conn.execute(_ALL).all()
+    except SQLAlchemyError as exc:
+        raise SupabaseUnavailable(str(exc.__class__.__name__)) from exc
+    return [_account(row) for row in rows]
+
+
+def _account(row) -> SupabaseAccount:
     now = datetime.now(timezone.utc)
     banned = row.banned_until is not None and _aware(row.banned_until) > now
     return SupabaseAccount(
@@ -96,6 +109,8 @@ def find_account(job_id: str) -> SupabaseAccount | None:
         phone=(row.mobile_phone or "").strip() or None,
         password_hash=row.encrypted_password or "",
         active=bool(row.is_active) and not banned and row.deleted_at is None,
+        role=(row.role or "").strip().upper(),
+        joining_date=row.joining_date,
     )
 
 

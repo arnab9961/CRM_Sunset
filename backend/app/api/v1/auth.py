@@ -20,8 +20,9 @@ from app.core.security import (
     verify_password,
 )
 from app.services import supabase_auth
-from app.services.employees import create_employee_for_user, find_employee_by_code
-from app.models import Employee, PasswordResetToken, RefreshToken, Role, User
+from app.services.employees import find_employee_by_code
+from app.services.supabase_users import create_crm_user
+from app.models import Employee, PasswordResetToken, RefreshToken, User
 from app.schemas.auth import (
     ForgotPasswordRequest,
     ForgotPasswordResponse,
@@ -94,40 +95,6 @@ def _crm_user_for(db: Session, employee: Employee | None) -> User | None:
     return next((account for account in accounts if account.status == "active"), accounts[0] if accounts else None)
 
 
-def _create_user_from_supabase(db: Session, account: supabase_auth.SupabaseAccount, employee: Employee | None) -> User:
-    """First CRM sign-in of a Supabase staff member: add them as a Customer Representative."""
-    email = account.email or (employee.email if employee else None)
-    if not email:
-        raise AppError(403, "Your Supabase profile has no email. Please contact your administrator.", "no_email")
-    if db.scalar(select(User.id).where(User.email == email.lower())):
-        raise AppError(
-            409,
-            "Another CRM user already has this email. Please contact your administrator.",
-            "email_in_use",
-        )
-    role = db.scalar(select(Role).where(Role.slug == "customer_representative"))
-    if role is None:
-        raise AppError(500, "The Customer Representative role is missing.", "role_missing")
-    user = User(
-        name=account.full_name,
-        email=email.lower(),
-        # Never used: the password is checked in Supabase.
-        password_hash=hash_password(generate_opaque_token()),
-        role_id=role.id,
-        branch_id=employee.branch_id if employee else None,
-        status="active",
-    )
-    db.add(user)
-    db.flush()
-    if employee is None:
-        employee = create_employee_for_user(db, user, code=account.job_id)
-        employee.phone = (account.phone or "")[:20] or None
-    else:
-        user.employee_id = employee.id
-    record_audit(db, user.id, "create", "user", user.id, new_values={"source": "supabase", "job_id": account.job_id})
-    return user
-
-
 def _supabase_login(payload: LoginRequest, request: Request, db: Session) -> TokenResponse:
     generic_error = AppError(401, "Job ID or password is incorrect.", "invalid_credentials")
     now = now_utc()
@@ -152,7 +119,7 @@ def _supabase_login(payload: LoginRequest, request: Request, db: Session) -> Tok
         raise AppError(403, "This account is not active. Please contact your administrator.", "account_inactive")
 
     if user is None:
-        user = _create_user_from_supabase(db, account, employee)
+        user = create_crm_user(db, account, employee)
     user.failed_login_attempts = 0
     user.locked_until = None
     user.last_login_at = now
