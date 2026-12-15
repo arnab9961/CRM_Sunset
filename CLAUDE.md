@@ -62,7 +62,14 @@ it deletes the database volume.
   The seed removes old sample/non-CRM rows only when nothing references them.
 - **Lead stages:** 17 lead stages in the owner's order; lead code prefix `L` (L000001); customer `CUS-`.
 - **Times:** business times are naive Asia/Dhaka (`app/core/clock.py`); `created_at` / `call_time` are UTC.
-- **Monthly Tracker:** separate product. Do not integrate it.
+- **Monthly Tracker:** separate product. Do not integrate it. The one exception, approved by the owner: sign-in
+  checks passwords in its Supabase project (see below). Never write to Supabase or read its other tables.
+- **Sign-in (Supabase):** when `SUPABASE_DB_URL` is set, Job ID + password are checked only in Supabase
+  (`public.profiles.employee_id` -> `auth.users.encrypted_password`, bcrypt), read-only, in
+  `app/services/supabase_auth.py`. CRM passwords and password reset are then off. A Job ID with no CRM user gets
+  one on first sign-in as Customer Representative. Supabase unreachable -> 503, no fallback. Roles, permissions and
+  all data stay in the CRM database. `ADMIN_JOB_ID` moves the seeded admin from Job ID `ADMIN` to their Supabase
+  Job ID. Unset `SUPABASE_DB_URL` -> CRM passwords (tests force it empty in `tests/conftest.py`).
 
 ## UI conventions
 
@@ -86,6 +93,10 @@ it deletes the database volume.
   size the SVG instead.
 - **Scrollbars:** the `scrollbar-width` / `scrollbar-color` properties disable `::-webkit-scrollbar` styles in
   Chrome, so they live only under `@supports not selector(::-webkit-scrollbar)` (Firefox).
+- **Supabase URL:** use the Session pooler string; write `@` in the password as `%40`. The first connection from
+  Dhaka takes ~4 s, so `SUPABASE_TIMEOUT_SECONDS` defaults to 10.
+- **Local `sunset_erp.db`:** stamped at head but missing `crm_lead_stages.funnel_order`, so the seed fails on it.
+  For a clean local run use another file, e.g. `DATABASE_URL=sqlite:///./supabase_try.db`.
 - **Test databases:** tests use a unique temp DB per process (`tests/conftest.py`). Projects are not seeded;
   tests that need one create "Test Project".
 

@@ -388,6 +388,24 @@ def _give_every_user_a_job_id(session: Session, admin: User | None) -> int:
     return added
 
 
+def _move_admin_job_id(session: Session, admin: User | None) -> bool:
+    """Give the admin ADMIN_JOB_ID when it still has the default Job ID ADMIN.
+
+    With Supabase sign-in the admin must have the Job ID of their Supabase login.
+    Only the default code is replaced, and never onto a Job ID another employee has.
+    """
+    from app.services.employees import find_employee_by_code
+
+    wanted = (settings.admin_job_id or "ADMIN").strip()
+    if admin is None or admin.employee is None or wanted.upper() == "ADMIN":
+        return False
+    if admin.employee.employee_code.upper() != "ADMIN" or find_employee_by_code(session, wanted) is not None:
+        return False
+    admin.employee.employee_code = wanted
+    session.flush()
+    return True
+
+
 def seed(db: Session | None = None) -> dict:
     owns_session = db is None
     session = db or SessionLocal()
@@ -613,6 +631,7 @@ def seed(db: Session | None = None) -> dict:
             print("ADMIN_EMAIL / ADMIN_PASSWORD not set - no admin account was created.")
 
         job_ids_added = _give_every_user_a_job_id(session, admin)
+        _move_admin_job_id(session, admin)
 
         session.commit()
         summary = {

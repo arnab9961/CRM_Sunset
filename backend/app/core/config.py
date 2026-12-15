@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
     integration_encryption_key: str | None = None
 
+    # Sign-in against Supabase. When set, Job ID + password are checked only there
+    # (public.profiles.employee_id -> auth.users); all other data stays in DATABASE_URL.
+    supabase_db_url: str | None = None
+    supabase_timeout_seconds: int = 10
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

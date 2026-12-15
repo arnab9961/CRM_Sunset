@@ -18,6 +18,8 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["UPLOAD_DIR"] = os.environ.get("TEST_UPLOAD_DIR") or str(_RUN_DIR / "uploads")
 os.environ["CORS_ORIGINS"] = "http://localhost:3000"
 os.environ["LOGIN_MAX_ATTEMPTS"] = "5"
+# Never reach the real Supabase from tests, even if backend/.env sets it.
+os.environ["SUPABASE_DB_URL"] = ""
 
 import pytest
 from fastapi.testclient import TestClient
