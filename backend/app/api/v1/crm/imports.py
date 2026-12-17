@@ -50,6 +50,7 @@ from app.models import (
     ImportJobError,
     User,
 )
+from app.services.employees import find_employee_by_code
 
 router = APIRouter()
 GROUP = "crm_import"
@@ -571,7 +572,7 @@ def _fair_executive(db: Session, filename: str) -> tuple[Employee, User, str]:
             "executive_code_missing",
         )
     code = base.split("_", 1)[0].strip()
-    employee = db.scalar(select(Employee).where(Employee.employee_code == code))
+    employee = find_employee_by_code(db, code)
     if employee is None:
         raise AppError(
             422,
@@ -599,7 +600,21 @@ def _fair_executive(db: Session, filename: str) -> tuple[Employee, User, str]:
     return employee, user, code
 
 
-def _fair_defaults(db, executive: User, category_id, campaign_id, stage_id, duplicate_mode) -> Defaults:
+def _fair_category(db: Session, filename: str) -> CrmLeadCategory | None:
+    """A lead category named in the file name after the Job ID, e.g. 20260001_Hot.csv."""
+    stem = os.path.splitext(os.path.basename(filename or ""))[0]
+    words = {part.strip().lower() for part in stem.split("_")[1:] if part.strip()}
+    if not words:
+        return None
+    for category in db.scalars(
+        select(CrmLeadCategory).where(CrmLeadCategory.is_active.is_(True)).order_by(CrmLeadCategory.sort_order)
+    ):
+        if category.name.strip().lower() in words:
+            return category
+    return None
+
+
+def _fair_defaults(db, executive: User, filename: str, category_id, campaign_id, stage_id, duplicate_mode) -> Defaults:
     defaults = _validate_defaults(
         db,
         source_id=None,
@@ -614,6 +629,10 @@ def _fair_defaults(db, executive: User, category_id, campaign_id, stage_id, dupl
         raise AppError(422, "The lead source 'Lead Fair' is missing or inactive. Add it in CRM settings first.", "lead_fair_missing")
     defaults.fallback_source_id = fair.id
     defaults.fixed_sr_id = executive.id
+    # A category in the file name beats the one picked on the page; a Category column still wins per row.
+    named = _fair_category(db, filename)
+    if named is not None:
+        defaults.category_id = named.id
     return defaults
 
 
@@ -629,8 +648,10 @@ async def preview_fair(
 ):
     filename = os.path.basename(file.filename or "")
     employee, executive, code = _fair_executive(db, filename)
-    defaults = _fair_defaults(db, executive, category_id, campaign_id, stage_id, duplicate_mode)
+    defaults = _fair_defaults(db, executive, filename, category_id, campaign_id, stage_id, duplicate_mode)
     rows = _read_rows(filename, await file.read(), csv_only=True)
+    named = _fair_category(db, filename)
+    category = named or (db.get(CrmLeadCategory, defaults.category_id) if defaults.category_id else None)
     summary = _summary(evaluate(db, rows, defaults, duplicate_mode))
     return {
         "filename": filename,
@@ -640,6 +661,8 @@ async def preview_fair(
         "user_name": executive.name,
         "valid_mobile_rows": summary["would_import"] + summary["duplicate_rows"],
         "default_source": "Lead Fair (unless the file has its own Source column)",
+        "category_name": category.name if category else None,
+        "category_from_file_name": named is not None,
         **summary,
     }
 
@@ -657,7 +680,7 @@ async def import_fair(
 ):
     filename = os.path.basename(file.filename or "")
     _employee, executive, _code = _fair_executive(db, filename)
-    defaults = _fair_defaults(db, executive, category_id, campaign_id, stage_id, duplicate_mode)
+    defaults = _fair_defaults(db, executive, filename, category_id, campaign_id, stage_id, duplicate_mode)
     rows = _read_rows(filename, await file.read(), csv_only=True)
     return _run_import(db, user, request, filename, FAIR_TYPE, rows, defaults, duplicate_mode)
 

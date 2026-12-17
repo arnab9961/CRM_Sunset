@@ -302,3 +302,45 @@ def test_export_respects_scope_filters_and_is_audited(client, db):
     assert mine["id"]
     audits = db.scalars(select(AuditLog).where(AuditLog.action == "export", AuditLog.entity_type == "crm_lead")).all()
     assert len(audits) >= 4
+
+
+def test_fair_csv_takes_the_lead_category_from_the_file_name(client, db):
+    from app.models import CrmLeadCategory
+
+    headers = auth_headers(login(client))
+    _employee, user = _fair_executive(client, db, headers, code="20269901")
+    hot = db.scalar(select(CrmLeadCategory).where(CrmLeadCategory.name == "Hot"))
+    warm = db.scalar(select(CrmLeadCategory).where(CrmLeadCategory.name == "Warm"))
+    csv_bytes = b"Name,Mobile\nHot One,01766600001\nHot Two,01766600002\n"
+
+    preview = client.post(
+        f"{API}/imports/fair/preview", headers=headers, files={"file": ("20269901_hot.csv", csv_bytes, "text/csv")}
+    )
+    assert preview.status_code == 200, preview.text
+    assert (preview.json()["category_name"], preview.json()["category_from_file_name"]) == ("Hot", True)
+
+    # The file name beats the category picked on the page; the Job ID is matched case-insensitively too.
+    done = client.post(
+        f"{API}/imports/fair",
+        headers=headers,
+        data={"category_id": warm.id},
+        files={"file": ("20269901_Hot.csv", csv_bytes, "text/csv")},
+    )
+    assert done.status_code == 200, done.text
+    leads = db.scalars(select(CrmLead).where(CrmLead.mobile.in_(["01766600001", "01766600002"]))).all()
+    assert len(leads) == 2
+    assert {lead.lead_category_id for lead in leads} == {hot.id}
+    assert {lead.assigned_sr_id for lead in leads} == {user["id"]}
+
+    # A name without a category keeps the page's choice, and a Category column wins for its row.
+    mixed = b"Name,Mobile,Category\nColumn Cold,01766600003,Cold\nNo Column,01766600004,\n"
+    client.post(
+        f"{API}/imports/fair",
+        headers=headers,
+        data={"category_id": warm.id},
+        files={"file": ("20269901_dhaka-fair.csv", mixed, "text/csv")},
+    )
+    by_mobile = {lead.mobile: lead for lead in db.scalars(select(CrmLead).where(CrmLead.mobile.in_(["01766600003", "01766600004"])))}
+    cold = db.scalar(select(CrmLeadCategory).where(CrmLeadCategory.name == "Cold"))
+    assert by_mobile["01766600003"].lead_category_id == cold.id
+    assert by_mobile["01766600004"].lead_category_id == warm.id

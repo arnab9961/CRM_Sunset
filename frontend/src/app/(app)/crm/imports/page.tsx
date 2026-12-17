@@ -38,6 +38,8 @@ interface PreviewResult {
   executive_code?: string;
   executive_name?: string;
   user_name?: string;
+  category_name?: string | null;
+  category_from_file_name?: boolean;
 }
 
 interface ImportResult {
@@ -166,7 +168,13 @@ function PreviewCard({ preview, fair }: { preview: PreviewResult; fair?: boolean
         <li>File: {preview.filename}</li>
         {fair && (
           <li>
-            Executive: <strong>{preview.executive_name}</strong> (code {preview.executive_code})
+            Executive: <strong>{preview.executive_name}</strong> (Job ID {preview.executive_code})
+          </li>
+        )}
+        {fair && (
+          <li>
+            Lead category: <strong>{preview.category_name ?? "None"}</strong>
+            {preview.category_from_file_name ? " (from the file name)" : ""}
           </li>
         )}
         <li>Rows in the file: {formatNumber(preview.rows)}</li>
@@ -433,8 +441,10 @@ function FairImport({ onDone }: { onDone: () => void }) {
         <CardHeader title="How the file name works" />
         <CardBody className="space-y-3 text-sm text-muted">
           <p>
-            File name starts with the Job ID, for example <strong className="text-ink">20260001_lead-fair.csv</strong>.
+            File name: <strong className="text-ink">JobID_Category.csv</strong>, for example{" "}
+            <strong className="text-ink">20260001_Hot.csv</strong>. All leads go to that Job ID with that category.
           </p>
+          <p>The category is optional. A Category column in the file wins for its rows.</p>
           <p>
             Required columns: <strong className="text-ink">Name</strong> and <strong className="text-ink">Mobile</strong>.
           </p>
