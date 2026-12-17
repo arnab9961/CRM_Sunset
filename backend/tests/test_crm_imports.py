@@ -344,3 +344,18 @@ def test_fair_csv_takes_the_lead_category_from_the_file_name(client, db):
     cold = db.scalar(select(CrmLeadCategory).where(CrmLeadCategory.name == "Cold"))
     assert by_mobile["01766600003"].lead_category_id == cold.id
     assert by_mobile["01766600004"].lead_category_id == warm.id
+
+
+def test_fair_csv_category_name_ignores_spaces_and_hyphens(client, db):
+    from app.models import CrmLeadCategory
+
+    headers = auth_headers(login(client))
+    _fair_executive(client, db, headers, code="20269902")
+    high = CrmLeadCategory(name="High Potential", is_active=True, sort_order=0)
+    db.add(high)
+    db.commit()
+    csv_bytes = b"Name,Mobile\nHigh One,01766600011\n"
+    for name in ("20269902_High Potential.csv", "20269902_high-potential.csv", "20269902_HighPotential.csv"):
+        preview = client.post(f"{API}/imports/fair/preview", headers=headers, files={"file": (name, csv_bytes, "text/csv")})
+        assert preview.status_code == 200, preview.text
+        assert preview.json()["category_name"] == "High Potential", name

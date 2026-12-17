@@ -601,17 +601,24 @@ def _fair_executive(db: Session, filename: str) -> tuple[Employee, User, str]:
 
 
 def _fair_category(db: Session, filename: str) -> CrmLeadCategory | None:
-    """A lead category named in the file name after the Job ID, e.g. 20260001_Hot.csv."""
+    """A lead category named in the file name after the Job ID, e.g. 20260001_High Potential.csv.
+
+    Case, spaces and hyphens are ignored, so "High-Potential" and "highpotential" match too.
+    """
     stem = os.path.splitext(os.path.basename(filename or ""))[0]
-    words = {part.strip().lower() for part in stem.split("_")[1:] if part.strip()}
+    words = {_name_key(part) for part in stem.split("_")[1:] if _name_key(part)}
     if not words:
         return None
     for category in db.scalars(
         select(CrmLeadCategory).where(CrmLeadCategory.is_active.is_(True)).order_by(CrmLeadCategory.sort_order)
     ):
-        if category.name.strip().lower() in words:
+        if _name_key(category.name) in words:
             return category
     return None
+
+
+def _name_key(text: str) -> str:
+    return "".join(char for char in text.lower() if char.isalnum())
 
 
 def _fair_defaults(db, executive: User, filename: str, category_id, campaign_id, stage_id, duplicate_mode) -> Defaults:

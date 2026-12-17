@@ -442,7 +442,7 @@ function FairImport({ onDone }: { onDone: () => void }) {
         <CardBody className="space-y-3 text-sm text-muted">
           <p>
             File name: <strong className="text-ink">JobID_Category.csv</strong>, for example{" "}
-            <strong className="text-ink">20260001_Hot.csv</strong>. All leads go to that Job ID with that category.
+            <strong className="text-ink">20260001_High Potential.csv</strong>. All leads go to that Job ID with that category.
           </p>
           <p>The category is optional. A Category column in the file wins for its rows.</p>
           <p>
