@@ -74,6 +74,21 @@ it deletes the database volume.
   all data stay in the CRM database. `ADMIN_JOB_ID` moves the seeded admin from Job ID `ADMIN` to their Supabase
   Job ID. Unset `SUPABASE_DB_URL` -> CRM passwords (tests force it empty in `tests/conftest.py`).
 
+## Other behaviour to know
+
+- **Job ID:** users sign in with the Job ID of their linked employee (case-insensitive) plus password; email is not
+  accepted. Every user keeps a linked employee. The seed creates one for any user without it: the admin gets
+  `ADMIN_JOB_ID` (default `ADMIN`), others the next `YYYYNNNN`. "Employee code" is called Job ID everywhere.
+  Employees also hold experience (years) and a yearly sales target / collection table.
+- **Call-log sync (phone app):** `POST /crm/call-sync/match` (which numbers are leads the user can see) and
+  `POST /crm/call-sync` (save calls on the matching lead, source `app`, once per device call id; other numbers are
+  ignored). Calls show Connected / Not connected; call reports have Connected and Not connected counts. API doc:
+  `docs/call-sync-api.md`, code in `backend/app/api/v1/crm/call_sync.py`.
+- **Lead import:** the file name can carry the owner and category, `JobID_Category.csv` (e.g. `20260001_Hot.csv`).
+  The Job ID matches case-insensitively and every lead goes to that user. Any word after it that matches an active
+  lead category (ignoring case, spaces and hyphens) is the category. Precedence: a Category column per row, then the
+  file name, then the page default. The preview shows where the category came from.
+
 ## UI conventions
 
 - **Design:** navy sidebar (`--color-primary` #12355B) with orange accent (#F97316). The owner rejected a

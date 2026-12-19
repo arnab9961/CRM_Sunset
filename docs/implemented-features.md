@@ -1,0 +1,179 @@
+# Sunset CRM — Feature Summary (what is implemented)
+
+**Date:** 19 December 2026
+**Repo state:** `main` at `a804ae3`
+**Scope:** single-company real-estate CRM (not an ERP). Based on the code and the owner's CRM module brief
+(`docs/step-2-crm-brief.md`). Detailed build notes are in `docs/step-2-crm-report.md`.
+
+Legend: **Done** = working end to end (screen + backend). **Partial** = works with a stated limit.
+**Not connected** = built, but waits for owner credentials or a later phase.
+
+---
+
+## 1. At a glance
+
+| Area | Screen | Status |
+| --- | --- | --- |
+| Sign-in (Job ID, optional Supabase check) | `/login` | Done |
+| Dashboard | `/dashboard`, `/crm` | Done |
+| Leads, lead detail, follow-up, bulk actions | `/crm/leads`, `/crm/leads/[leadId]` | Done |
+| Follow-up queue and workspace | `/crm/follow-ups`, `/crm/leads/[leadId]/follow-up` | Done |
+| Visits (list, calendar, summary) | `/crm/visits` | Done |
+| Negotiations (approval workflow) | `/crm/negotiations` | Done |
+| Customers | `/crm/customers`, `/crm/customers/[customerId]` | Done |
+| Junk leads, restore, deleted leads | `/crm/junk` | Done |
+| Transfers history | `/crm/transfers` | Done |
+| Excel and fair CSV import (+ file-name owner/category) | `/crm/imports` | Done |
+| SMS queue and templates | `/crm/sms` | Not connected |
+| Facebook Leads inbox | `/crm/facebook` | Not connected |
+| Reports (15 reports, Excel + PDF export) | `/crm/reports` | Done |
+| Phone app call-log sync | API only | Done (API) |
+| CRM Setup (masters, teams, auto-assign) | `/crm/settings` | Done |
+| Users, employees, roles, approvals, audit, settings | `/settings/*` | Done |
+| Property inventory / flat-land stock | — | Later phase |
+
+---
+
+## 2. CRM parts (owner's document)
+
+### Part A — Configuration, masters and roles
+- **CRM Setup** (`/crm/settings`): CRUD for Communication Status (with optional mapped stage),
+  Lead Category, Profession, Lead Source, Area, Lead Stage (sort, probability, funnel order),
+  Visit Place, Task Type, Campaign (source, name, Facebook Form ID), Interested Project, Price Range,
+  Requirement Type, Visit Status, Offers. Records have active/inactive, sort order and audit history.
+- **Teams:** name, leader, members (one team at a time).
+- **Auto-assign:** default OFF; scoring over 30 days of conversion, follow-up completion and open-lead
+  load; weights and eligible users editable; reason saved in assignment history; no eligible user ->
+  unassigned and CRM Admins notified.
+- **Roles:** the 7 roles from the owner's document (Super Admin, Admin, CRM Admin, CRM User,
+  Sales Executive, Team Leader, Customer Representative). Permission matrix View All / View / Edit /
+  Delete per group: `crm`, `crm_config`, `crm_reports`, `crm_sold`, `crm_import`, `crm_facebook`.
+- **Visibility enforced in the backend:** own leads (assigned SR/CR, or created and unassigned),
+  active team leader also sees the team's leads, `view_all` sees everything.
+
+### Part B — Leads and follow-ups
+- **Lead list** (`/crm/leads`): search, 16 filters, sort, page sizes, bulk bar, Excel export, URL deep
+  links. Lead code `L` + 6 digits (`L000001`).
+- **Lead detail** (`/crm/leads/[leadId]`): header with quick actions, stage journey, tabs for
+  follow-ups, visits, attachments, requirements, SMS, email, call log, notes, negotiation and
+  assignment history.
+- **Follow-ups:** workspace, queue (due today, overdue, upcoming, completed, untouched), saving a
+  follow-up adds history, updates last/next activity and moves the stage when the communication
+  status is mapped.
+- **Bulk actions:** assign, transfer, shuffle (dry-run preview), junk, delete, convert.
+- **Other:** duplicate-mobile warning, attachments, notes, requirements, stage change history,
+  transfer history, trash/restore.
+- **Call log:** manual calls now; phone-app calls can be synced (see section 3).
+
+### Part C — Visits, negotiation, junk, customers
+- **Visits:** list, calendar by day, employee summary, missed highlighted; schedule, complete, cancel,
+  mark missed; missed visits computed from date/status.
+- **Negotiations:** rounds on a lead; status changes run through the `deal_negotiation` approval
+  workflow; editable while pending.
+- **Junk / restore / delete / undelete**, **Convert to Customer** (`CUS-` numbering), **Mark as Sold**
+  (permission `crm_sold`).
+- **Customers:** list and detail, created from converted leads and imports.
+
+### Part D — Import, export, SMS, Facebook
+- **Excel import** (`/crm/imports`): template, column mapping, defaults, preview, error download,
+  import history. A row value beats the screen default.
+- **Fair CSV import:** `JobID_Category.csv` (e.g. `20260001_Hot.csv`). The Job ID is matched
+  case-insensitively and assigns every lead to that user. A word after the Job ID matching an active
+  lead category (ignoring case, spaces and hyphens) sets the category. Precedence: Category column per
+  row, then file name, then page default. Preview shows where the category came from. Unknown Job ID
+  stops the import with a message naming it.
+- **Export:** lead list and every report as Excel; reports also as PDF.
+- **SMS queue** (`/crm/sms`): templates, placeholders, preview, recipients, send, logs. Sending is
+  saved with status `disabled` — "SMS gateway is not connected yet". No fake sends.
+- **Facebook Leads** (`/crm/facebook`): webhook (GET verify, POST with signature check), inbox
+  list/update/convert/transfer/delete/test, lead performance. Webhook returns "not connected" until
+  credentials are saved; native Meta payloads create no inbox rows until the Graph API fetch is added.
+
+### Part E — Dashboard and 15 reports
+- **Dashboard** (`/crm`, `/dashboard`): date filter, stage cards, Total/Junk/Sold/Converted,
+  to-do tabs with Missed/Next, calendar counts, Lead Source, Lead Category, Funnel, Top Performers,
+  scope and date range stated; cards link to filtered lead lists.
+- **15 reports** (`/crm/reports`, `/crm/reports/[slug]`): date filter, user/team/source/stage filters,
+  search, sort, server pagination, DB-side aggregation, Excel + PDF export:
+  1. Call Report
+  2. Call Details Report
+  3. User Wise Report
+  4. User Activity Report
+  5. Source Wise Report
+  6. Funnel Report
+  7. Team Report
+  8. Interested Flat / Land Report (limits note until property inventory)
+  9. Requirements Report
+  10. Sales Probability Report
+  11. Flat / Land Sale Report (limits note until property inventory)
+  12. Missed Follow-up / Visit Report
+  13. Deal Negotiation Report
+  14. Call Log Report
+  15. Call Log Details Report
+
+### Part F — Hardening
+- Every CRM create/update/delete writes an audit row with an entity id.
+- Scope-matrix tests cover Sales Executive A/B, Team Leader, Customer Representative and CRM Admin
+  across leads, detail, export, visits, summary, calendar, negotiations, customers, transfers, call
+  logs, SMS logs, follow-up queue, attachments, dashboard and user-wise report.
+- No demo/sample data in seed; seed is safe to repeat.
+- Business times are naive Asia/Dhaka; `created_at` / `call_time` are UTC.
+
+---
+
+## 3. Changes after the Step 2 report (14–17 December 2026)
+
+- **Sign in with Job ID:** users sign in with the Job ID of their linked employee
+  (case-insensitive) and password; email is no longer accepted. Every user keeps a linked employee;
+  adding a user creates and links the employee record automatically. The seed creates a missing
+  employee: admin gets `ADMIN_JOB_ID` (default `ADMIN`), others the next `YYYYNNNN`. "Employee code"
+  is called Job ID everywhere. Login page redesigned with the Sunset Group logo.
+- **Supabase sign-in (optional):** when `SUPABASE_DB_URL` is set, Job ID + password are checked
+  read-only against the Monthly Tracker's Supabase (`public.profiles.employee_id` ->
+  `auth.users.encrypted_password`, bcrypt). CRM passwords and password reset are then off. A Job ID
+  with no CRM user gets one on first sign-in with a role mapped from Supabase `profiles.role`
+  (ADMIN -> Admin, TL -> Team Leader, CR -> Customer Representative, EMPLOYEE and CO -> Sales
+  Executive). Unreachable Supabase returns 503, no fallback. Roles, permissions and all data stay in
+  the CRM database.
+- **Supabase staff import:** `python -m app.supabase_import` (dry run) and `--apply` add every
+  missing Supabase staff member as a CRM user. It never changes existing users and does not import
+  teams.
+- **Employee records:** total experience and real estate experience (years), plus a yearly sales
+  target / collection table (one row per year, amounts in BDT, achievement %).
+- **Phone-app call-log sync API:** `POST /api/v1/crm/call-sync/match` returns which numbers are leads
+  the user can see; `POST /api/v1/crm/call-sync` saves calls on the matching lead (source `app`,
+  once per device call id; other numbers ignored). Calls show Connected / Not connected; call
+  reports gain Connected / Not connected counts and a Result column. API guide:
+  `docs/call-sync-api.md`.
+- **Lead fair import category from file name** (`JobID_Category.csv`), as described in Part D.
+- **UI/UX:** sidebar lists Dashboard and CRM sections directly (Sales / Marketing / Manage); top bar
+  has live lead search and a "New lead" button; search-engine setup for `crm.sunsetgroup.tech`;
+  forms keep cursor focus in dialogs; slimmer scrollbars; PostgreSQL-safe import job status.
+
+---
+
+## 4. Not implemented or not connected (by design)
+
+| Item | State | What is needed to finish |
+| --- | --- | --- |
+| SMS gateway | Not connected — sends saved in queue as `disabled` | Provider credentials + sender adapter |
+| Facebook lead fetch | Not connected — webhook verifies only | Meta credentials, then Graph API fetch into the inbox |
+| Password reset | Hidden from the sign-in page; off when Supabase sign-in is on | Decide the password policy after Supabase rollout |
+| Property inventory (flats, land, share) | Not built; reports show a limits note | Later phase |
+| Monthly Tracker integration | Separate product; only Supabase sign-in check is allowed | None (approved exception only) |
+| Project / Accounts / Billing / HRM screens | Not added — CRM only | Owner request |
+
+---
+
+## 5. Where to look in the code
+
+- Backend routes: `backend/app/api/v1/crm/` (leads, visits, negotiations, customers, imports, SMS,
+  Facebook, dashboard, call sync, config, exports, `reports/`).
+- Backend services: `backend/app/services/` (`crm_assignment`, `crm_bulk`, `crm_followup`,
+  `crm_funnel`, `crm_negotiation`, `employees`, `supabase_auth`, `supabase_users`, `sms_utils`).
+- Frontend pages: `frontend/src/app/(app)/crm/` and `frontend/src/app/(app)/settings/`.
+- Tests: `backend/tests/test_crm*.py`, `test_auth.py`, `test_permissions.py`,
+  `test_user_employee_link.py`, `test_supabase_login.py`, `test_seed.py`, `test_numbering.py`,
+  `test_approvals.py`, `test_crud.py`.
+- Related docs: `docs/step-2-crm-report.md`, `docs/call-sync-api.md`,
+  `docs/security-audit-2026-12-19.md`, `CLAUDE.md`.
