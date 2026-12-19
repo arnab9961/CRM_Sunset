@@ -70,6 +70,11 @@ export default function CrmSettingsPage() {
               title="Facebook auto-assign"
               summary="Assign Facebook leads automatically."
             />
+            <SettingCard
+              href="/crm/settings/workload"
+              title="Workload rules"
+              summary="Limits, rebalancing and load-aware assignment."
+            />
           </div>
         </section>
       </div>

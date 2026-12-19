@@ -640,6 +640,36 @@ def _validate_setting(db: Session, key: str, value: object) -> object:
         if missing:
             raise AppError(422, "Every eligible user must be an existing active user.", "invalid_setting")
         return ids
+    if key == "workload_thresholds":
+        if not isinstance(value, dict) or set(value) != {"amber", "red"}:
+            raise AppError(422, "Thresholds must include amber and red.", "invalid_setting")
+        amber, red = value.get("amber"), value.get("red")
+        for number in (amber, red):
+            if isinstance(number, bool) or not isinstance(number, int) or number < 1:
+                raise AppError(422, "Each threshold must be a whole number of 1 or more.", "invalid_setting")
+        if red <= amber:
+            raise AppError(422, "The red threshold must be higher than amber.", "invalid_setting")
+        return {"amber": amber, "red": red}
+    if key == "workload_upcoming_days":
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 90:
+            raise AppError(422, "Upcoming days must be a whole number from 1 to 90.", "invalid_setting")
+        return value
+    if key == "workload_rebalance_rules":
+        wanted = {"upcoming_guard_hours", "min_age_days", "recent_move_days"}
+        if not isinstance(value, dict) or set(value) != wanted:
+            raise AppError(422, "Rebalance rules must include upcoming_guard_hours, min_age_days and recent_move_days.", "invalid_setting")
+        limits = {"upcoming_guard_hours": (0, 720), "min_age_days": (0, 365), "recent_move_days": (0, 365)}
+        cleaned = {}
+        for name, (low, high) in limits.items():
+            number = value.get(name)
+            if isinstance(number, bool) or not isinstance(number, int) or not low <= number <= high:
+                raise AppError(422, f"{name} must be a whole number from {low} to {high}.", "invalid_setting")
+            cleaned[name] = number
+        return cleaned
+    if key == "workload_auto_assign_enabled":
+        if not isinstance(value, bool):
+            raise AppError(422, "Workload auto-assign must be set to on or off.", "invalid_setting")
+        return value
     raise AppError(422, "This CRM setting is not recognised.", "unknown_setting")
 
 

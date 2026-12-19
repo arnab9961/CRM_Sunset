@@ -48,7 +48,9 @@ from app.services.crm_assignment import (
     performance_config,
     performance_scores,
     pick_performance_user,
+    workload_auto_assign,
 )
+from app.services.crm_workload import pick_least_loaded_user
 
 router = APIRouter()
 GROUP = "crm_facebook"
@@ -372,7 +374,12 @@ def facebook_performance(
 ):
     """Configuration plus current scores for the optional Facebook auto-assignment."""
     config = performance_config(db)
-    return {**config, "scores": performance_scores(db), "eligible_count": len(eligible_users(db, config))}
+    return {
+        **config,
+        "scores": performance_scores(db),
+        "eligible_count": len(eligible_users(db, config)),
+        "workload_mode": workload_auto_assign(db),
+    }
 
 
 @router.get("/facebook/inbox")
@@ -481,9 +488,14 @@ def _choose_assignee(db: Session, row: CrmFbLead, payload: FbConvertPayload) -> 
         return payload.assigned_user_id, "Converted from the Facebook inbox and assigned by a reviewer"
     if mode == "unassigned":
         return None, "Converted from the Facebook inbox and left unassigned"
-    pick = pick_performance_user(db)
+    if workload_auto_assign(db):
+        pick = pick_least_loaded_user(db)
+        source = "workload"
+    else:
+        pick = pick_performance_user(db)
+        source = "performance"
     if pick:
-        return pick["user_id"], f"Auto-assigned from the Facebook inbox by performance: {pick['reason']}"
+        return pick["user_id"], f"Auto-assigned from the Facebook inbox by {source}: {pick['reason']}"
     notify_crm_admins(
         db,
         "Facebook lead needs an owner",

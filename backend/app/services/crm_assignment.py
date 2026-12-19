@@ -190,6 +190,11 @@ def pick_performance_user(db: Session) -> dict | None:
     return scores[0] if scores else None
 
 
+def workload_auto_assign(db: Session) -> bool:
+    """When on, Facebook auto-assign picks the person with the fewest upcoming follow-ups."""
+    return bool(_setting(db, "workload_auto_assign_enabled", False))
+
+
 def crm_admin_users(db: Session) -> list[User]:
     return list(
         db.scalars(

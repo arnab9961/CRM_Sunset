@@ -300,6 +300,16 @@ class ShufflePayload(_BulkTarget):
     note: str | None = Field(default=None, max_length=500)
 
 
+class RebalancePayload(BaseModel):
+    """Who to relieve and how far the plan may go. No seed: the plan is deterministic."""
+
+    user_ids: list[str] = []
+    role: Literal["sr", "cr"] = "sr"
+    team_id: str | None = None
+    include_upcoming: bool = False
+    max_per_user: int | None = Field(default=None, ge=1, le=500)
+
+
 class BulkStatusPayload(_BulkTarget):
     reason: str | None = Field(default=None, max_length=255)
 

@@ -13,6 +13,7 @@ import { DateInput } from "@/components/ui/DateInput";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Tabs } from "@/components/ui/Tabs";
+import { WorkloadStrip } from "@/components/crm/WorkloadStrip";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -170,6 +171,8 @@ function Dashboard() {
               </Link>
             ))}
           </section>
+
+          <WorkloadStrip />
 
           <Card className="mt-5">
             <CardHeader title="To-do" />

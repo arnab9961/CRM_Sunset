@@ -12,6 +12,7 @@ from app.api.v1.crm import (
     reports,
     sms,
     visits,
+    workload,
 )
 
 crm_router = APIRouter(prefix="/crm", tags=["CRM"])
@@ -26,3 +27,4 @@ crm_router.include_router(sms.router)
 crm_router.include_router(call_sync.router)
 crm_router.include_router(facebook.router)
 crm_router.include_router(reports.router)
+crm_router.include_router(workload.router)

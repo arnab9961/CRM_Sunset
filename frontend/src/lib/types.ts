@@ -778,3 +778,120 @@ export interface CrmReportIndexItem {
   title: string;
   description: string;
 }
+
+export type CrmWorkloadBand = "green" | "amber" | "red";
+
+export interface CrmWorkloadThresholds {
+  amber: number;
+  red: number;
+}
+
+export interface CrmWorkloadUser {
+  user_id: string;
+  name: string;
+  team_id: string | null;
+  team_name: string | null;
+  open_leads: number;
+  upcoming: number;
+  overdue: number;
+  due_today: number;
+  untouched: number;
+  visits_upcoming: number;
+  load: number;
+  load_score: number;
+  band: CrmWorkloadBand;
+  leads_90d: number;
+  won_90d: number;
+  conversion_rate: number | null;
+  expected_rate: number | null;
+  vs_expected: number | null;
+  follow_ups_due_30d: number;
+  follow_up_on_time: number;
+  on_time_rate: number | null;
+}
+
+export interface CrmWorkload {
+  generated_at: string;
+  upcoming_days: number;
+  thresholds: CrmWorkloadThresholds;
+  scope: { code: "all" | "team" | "own"; label: string };
+  can_rebalance: boolean;
+  summary: {
+    people: number;
+    red: number;
+    amber: number;
+    green: number;
+    upcoming: number;
+    overdue: number;
+    untouched: number;
+  };
+  users: CrmWorkloadUser[];
+}
+
+export interface CrmPatternGroup {
+  name: string;
+  total: number;
+  won: number;
+  conversion_rate: number | null;
+  avg_days_to_convert: number | null;
+}
+
+export interface CrmLeadPatterns {
+  range: { from: string; to: string };
+  scope: { code: "all" | "team" | "own"; label: string };
+  totals: {
+    leads: number;
+    won: number;
+    conversion_rate: number | null;
+  };
+  by_source: CrmPatternGroup[];
+  by_category: CrmPatternGroup[];
+  by_area: CrmPatternGroup[];
+  aging: { label: string; count: number }[];
+  untouched: number;
+  touches: { won: number | null; open: number | null };
+}
+
+export interface CrmRebalanceMove {
+  lead_id: string;
+  lead_code: string;
+  name: string;
+  from_user_id: string;
+  from_name: string;
+  to_user_id: string;
+  to_name: string;
+  next_activity_at: string | null;
+  last_activity_at: string | null;
+  reason: string;
+}
+
+export interface CrmRebalancePeopleCount {
+  user_id: string;
+  name: string;
+  count: number;
+}
+
+export interface CrmRebalancePreview {
+  dry_run: true;
+  candidates: number;
+  moved: number;
+  moves: CrmRebalanceMove[];
+  truncated: boolean;
+  by_source: CrmRebalancePeopleCount[];
+  by_target: CrmRebalancePeopleCount[];
+  message: string;
+}
+
+export interface CrmRebalanceResult {
+  applied: number;
+  skipped: number;
+  message: string;
+}
+
+export interface CrmRebalancePayload {
+  user_ids?: string[];
+  role?: "sr" | "cr";
+  team_id?: string | null;
+  include_upcoming?: boolean;
+  max_per_user?: number | null;
+}

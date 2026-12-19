@@ -290,6 +290,10 @@ CRM_SETTINGS = [
     ("facebook_auto_assign_weights", {"conversion": 0.5, "follow_up": 0.3, "load": 0.2}, "Weights for Facebook performance auto-assignment"),
     # An empty list means nobody is eligible (opt-in).
     ("facebook_eligible_user_ids", [], "Sales users eligible for Facebook auto-assignment"),
+    ("workload_thresholds", {"amber": 15, "red": 25}, "Amber and red workload limits (upcoming follow-ups plus overdue)"),
+    ("workload_upcoming_days", 7, "Days counted as upcoming workload"),
+    ("workload_rebalance_rules", {"upcoming_guard_hours": 48, "min_age_days": 7, "recent_move_days": 14}, "Guardrails for workload rebalancing"),
+    ("workload_auto_assign_enabled", False, "Assign new Facebook leads to the person with the fewest upcoming follow-ups"),
 ]
 
 
